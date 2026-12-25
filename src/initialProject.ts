@@ -1,0 +1,87 @@
+import type { ComicProject } from "./types";
+
+export const initialProject: ComicProject = {
+  schemaVersion: 1,
+  title: "Your comic project",
+  subtitle: "SAMPLE STORY · THE SIGNAL",
+  updatedAt: new Date().toISOString(),
+  pages: [
+    {
+      id: "page-01",
+      number: 1,
+      title: "A light in the dark",
+      panels: [
+        {
+          id: "panel-01",
+          label: "01",
+          beat: "A lonely lighthouse stands on a cliff above a sleeping harbor. One window glows long after midnight.",
+          artNote: "Establish the setting. Let the empty sky hold the reader's eye.",
+          dialogue: [{ id: "line-01", speaker: "CAPTION", text: "At the edge of the map, someone was still awake.", kind: "caption" }],
+          tone: "blue",
+          layout: "wide",
+        },
+        {
+          id: "panel-02",
+          label: "02",
+          beat: "Inside, Mara adjusts an old radio. Dust hangs in the beam of a desk lamp.",
+          artNote: "Close on her hands and the worn brass dial; keep the room quiet.",
+          dialogue: [{ id: "line-02", speaker: "MARA", text: "Come on. Just one more night.", kind: "speech" }],
+          tone: "gold",
+          layout: "square",
+        },
+        {
+          id: "panel-03",
+          label: "03",
+          beat: "The radio needle jumps by itself. A thin green light cuts through the static.",
+          artNote: "A small, precise change in the scene. The light is the first impossible thing.",
+          dialogue: [{ id: "line-03", speaker: "SFX", text: "KRRR—TIK", kind: "sfx" }],
+          tone: "mint",
+          layout: "square",
+        },
+        {
+          id: "panel-04",
+          label: "04",
+          beat: "Mara looks up. Beyond the rain-streaked window, a second light answers from the sea.",
+          artNote: "End the page on the reveal. Keep the answering light small against the water.",
+          dialogue: [{ id: "line-04", speaker: "MARA", text: "...That wasn't me.", kind: "speech" }],
+          tone: "rose",
+          layout: "wide",
+        },
+      ],
+    },
+    {
+      id: "page-02",
+      number: 2,
+      title: "Something answers",
+      panels: [
+        {
+          id: "panel-05",
+          label: "01",
+          beat: "Mara pulls on her coat, leaving the radio hissing on the desk.",
+          artNote: "Keep the radio in the edge of frame so the signal still feels present.",
+          dialogue: [{ id: "line-05", speaker: "CAPTION", text: "The tide was out. The path was not.", kind: "caption" }],
+          tone: "gold",
+          layout: "tall",
+        },
+        {
+          id: "panel-06",
+          label: "02",
+          beat: "On the rocks below, a small metal object blinks with the same green pulse.",
+          artNote: "Hold back its purpose. Make it look handmade, not like any known device.",
+          dialogue: [{ id: "line-06", speaker: "SFX", text: "tik ... tik ...", kind: "sfx" }],
+          tone: "mint",
+          layout: "wide",
+        },
+        {
+          id: "panel-07",
+          label: "03",
+          beat: "A voice slips through the radio, barely louder than the rain.",
+          artNote: "Give this beat room. The radio is still upstairs, but its sound carries.",
+          dialogue: [{ id: "line-07", speaker: "RADIO", text: "Is anyone there?", kind: "speech" }],
+          tone: "blue",
+          layout: "wide",
+        },
+      ],
+    },
+  ],
+};

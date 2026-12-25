@@ -1,0 +1,39 @@
+# Testing and quality plan
+
+## Quality promise
+
+A passing automated check does not prove that the app is pleasant, accessible, legally compliant, or safe for a creator's only copy. The owner remains the final tester and approver; their feedback will be captured and acted on.
+
+## Test levels
+
+1. **Static checks:** formatter, type-check, lint, dependency/license inventory, production build.
+2. **Domain tests:** stable IDs, project validation, page/panel reorder, dialogue references, version migration, import/export round trip.
+3. **UI behavior tests:** create/edit/reorder, save status, confirmation/error messages, keyboard operation, page preview.
+4. **End-to-end tests:** create a new project, add story/character/script/page, save, reload, preview, export and restore.
+5. **Accessibility review:** keyboard-only journey, focus visibility/order, semantic labels, zoom/reflow, contrast, screen-reader smoke test, automated scan. Do not claim WCAG certification on automated results alone.
+6. **Security/privacy checks:** confirm initial app has no project-data network requests; malformed/oversized import; HTML/SVG injection attempt; corrupted storage; blocked persistence; external references not fetched.
+7. **Manual owner review:** give plain-language steps and ask the owner to try tasks and report confusion. This stage cannot be performed by the coding assistant and must not be claimed complete until the owner responds.
+
+## Initial acceptance journey
+
+Given a fresh app:
+
+1. Create a new comic project.
+2. Add a character and a short story note.
+3. Create a page with at least two panels and distinct dialogue text.
+4. Move one panel and verify its dialogue stays with it and visible reading order updates.
+5. Reload or reopen; verify project data persists, or clearly identify that persistence failed. Current browser-local storage is best-effort and must not be treated as a backup.
+6. Preview/read through the page (full-page reader preview is not implemented in this prototype).
+7. Export/import a backup once implemented and verify equivalent content.
+
+## Bug handling
+
+- Treat loss, corruption, unintended network transmission, unsafe file parsing, and edits to the wrong page/project as highest priority.
+- Add a behavior-focused regression test for each reproducible bug where practical.
+- Never hide or skip failing tests to report green.
+- Distinguish “not run,” “blocked,” “failed,” and “passed” in reports.
+- Keep test comic content fictional and original; do not place owner personal details or sensitive stories into public fixtures.
+
+## Current environment observation
+
+At initial setup, Node.js and npm are installed. Rust/Cargo were not detected. The provisional web prototype can therefore be tested without installing a desktop toolchain. This is an environment check, not a requirement to adopt Rust.

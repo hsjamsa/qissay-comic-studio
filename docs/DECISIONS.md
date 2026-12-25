@@ -1,0 +1,90 @@
+# Decisions and open questions
+
+This is the project's decision log. Draft choices are reversible and are not represented as owner approvals.
+
+## ADR-0001 — Begin with a local-first web prototype
+
+**Status:** Provisional implementation choice, December 2026.
+
+**Context:** The owner needs to test a workflow without technical setup. A broad native creative suite would add build and platform complexity before we know whether the comic-development flow is useful. Comic drafts are sensitive creative material, so cloud storage is not an acceptable silent default.
+
+**Choice:** Start with a small browser application using TypeScript, React, and Vite; render initial page plans with semantic HTML/CSS. The current prototype stores data in browser `localStorage` and reports save failure. Portable export/import remains future work. Do not add an account, backend, cloud sync, analytics, AI service, paid provider, or remote assets.
+
+**Why:** Fast to iterate, easy to preview, accessible native controls are available, and it postpones irreversible choices. The service recommender returned no matching stack or service; this is our provisional design, not a provider-endorsed recommendation.
+
+**Trade-offs:** Browser storage is not a reliable backup and can be cleared or quota-limited. Browser file access and large art assets are constrained. Accessibility and complex page layout need careful verification. React is an extra dependency and may prove unnecessary. We will validate each assumption.
+
+**Review trigger:** Before storing valuable work, supporting large art assets, promising offline/desktop use, or choosing a stable project archive format.
+
+## ADR-0002 — Learn from ArtCraft's engineering principles; do not copy the product
+
+**Status:** Adopted as a project boundary.
+
+**Context:** The owner proposed ArtCraft as a source of inspiration and asked for research before building a comic studio.
+
+**Choice:** Reuse general lessons: give artists precise visual control; keep underlying creative data structured; keep UI separate from core domain behavior; design reversible/versioned work; provide scoped automation only if it later earns its complexity. Do not copy source code, names, trademarks, logos, assets, marketing wording, or confusingly similar screens. Create original comic-focused interactions and content from public references and our own design.
+
+**Reason:** ArtCraft's code is separately licensed, its brand is excluded from that license, and our product has distinct user needs. Independent implementation avoids unnecessary intellectual-property and attribution risk.
+
+## ADR-0003 — Local repository before remote publishing
+
+**Status:** Adopted for initial work.
+
+**Choice:** Use a local Git repository only; no remote is set. Repository name, product name, and public/private visibility remain undecided.
+
+**Reason:** It preserves local history while avoiding public disclosure or account setup before the owner chooses. Publishing is not authorized by this local setup.
+
+## ADR-0004 — Vertical-scroll webtoons are the first output format
+
+**Status:** Adopted by owner choice (owner answered "vertical-scroll webtoons").
+
+**Context:** Webtoon platforms read one vertical strip on phones, one panel at a time, with pacing set by the gap between panels. Print pages need bleed, trim, and page-turn layout, which we have not designed yet.
+
+**Choice:** The first preview and export target is a single-column vertical strip, sized for phone width (about 940 px wide, height unlimited, per Tapas upload guidance). Print/manga page output is later work.
+
+**Trade-offs:** Print-only creators will find the first slice less useful. Webtoon publishing rules (size, file type, and platform checklists) change, so we will re-check them before any export is trusted.
+
+## ADR-0005 — Writer-led first screen, with a storyboard for the artist
+
+**Status:** Provisional choice made by the assistant under owner delegation ("you decide"). Owner to confirm during testing.
+
+**Context:** In most webtoon production, the story and script come first, then character and panel planning, then drafts, then finishing (see RESEARCH_NOTES). Many webtoon creators work as writer-artists alone, and collaborative teams split these roles. No direct interviews have been run yet.
+
+**Choice:** The first screen opens the story/script and page-plan view, since that is the first stage for most creators. The storyboard preview sits next to it so the artist sees the vertical result as they write. Role-specific views are not built yet.
+
+**Reason:** It follows the production order and does not require a separate account or role system. A two-role split is only needed once a team uses the product together, which is not in scope.
+
+**Review trigger:** After owner walkthrough, or after at least three interviews with webtoon writers and artists.
+
+## ADR-0006 — Open-source intent; license not yet chosen
+
+**Status:** Owner chose open source and publishing ("open-source, and yes publish a repo"). License: MIT, chosen by the assistant for the reasons below; owner may ask to change it.
+
+**Choice:** MIT. Dependency check: React, React DOM, Vite, and the type packages are MIT; TypeScript (dev tool only) is Apache-2.0. Both are compatible with MIT. MIT is simple and permissive, so anyone can reuse it, including commercially. A stronger copyleft license (e.g., AGPL) would stop closed forks but adds more obligations; revisit if you want that. Comic projects a user creates are their own work and are not covered by this license.
+
+**Publishing:** public repository `comic-studio` (working title) under the GitHub account hsjamsa. The name can change later.
+
+## ADR-0007 — Browser storage accepted for the prototype only
+
+**Status:** Owner confirmed "yes" to browser-only saving for the prototype, with the warning that it is not a backup.
+
+**Choice:** Keep data in browser `localStorage`, label it temporary, and block a stable release until export/import and recovery are built and tested.
+
+## Decisions requiring owner input before commitment
+
+1. What should the project be called? (Working title for now; candidates are in the project log for owner choice.)
+2. Confirm ADR-0005 (writer-led first screen) after owner walkthrough.
+3. Confirm ADR-0004 (vertical-scroll webtoon first) — answered by owner; print output still undecided.
+4. Owner to confirm the MIT license choice (ADR-0006) and the repository name.
+5. Should the finished product remain browser-based, become a desktop app, or support both? Prototype evidence should guide this.
+6. Should AI-assisted features ever be included? No AI or data provider is planned or authorized yet.
+7. When a project is saved only in the browser, is that acceptable for the prototype, provided we clearly warn that it is not a backup?
+
+## Later technical decisions
+
+- Stable local project package and embedded asset strategy.
+- Undo/history depth, autosave behavior, and recovery mechanism.
+- Rich script editor versus structured form; test comprehension with the owner.
+- Print/bleed/trim/safe-area and color-profile requirements.
+- Asset licensing and bundled font policy.
+- Hosting, updater, crash reporting, backups, collaboration, and AI—each requires explicit privacy/security/cost review.

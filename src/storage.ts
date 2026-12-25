@@ -1,0 +1,70 @@
+import type { ComicProject } from "./types";
+
+const STORAGE_KEY = "comic-studio.project.v1";
+
+export type SaveResult = { ok: true } | { ok: false; message: string };
+
+export type LoadResult = { project: ComicProject | null; error: string | null };
+
+const MAX_PROJECT_BYTES = 5 * 1024 * 1024;
+
+export function loadProject(): LoadResult {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { project: null, error: null };
+    if (new Blob([raw]).size > MAX_PROJECT_BYTES) {
+      return { project: null, error: "The saved project is larger than this prototype can safely open. The original has not been changed." };
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!isComicProject(parsed)) {
+      return { project: null, error: "The saved project could not be read. The original has not been changed." };
+    }
+    return { project: parsed, error: null };
+  } catch {
+    return { project: null, error: "The saved project could not be opened. The original has not been changed." };
+  }
+}
+
+export function saveProject(project: ComicProject): SaveResult {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+    return { ok: true };
+  } catch {
+    return { ok: false, message: "Your browser could not save this project. Export or copy your work before closing this page." };
+  }
+}
+
+function isComicProject(value: unknown): value is ComicProject {
+  if (!isRecord(value)) return false;
+  return value.schemaVersion === 1
+    && typeof value.title === "string"
+    && typeof value.subtitle === "string"
+    && typeof value.updatedAt === "string"
+    && Array.isArray(value.pages)
+    && value.pages.length <= 500
+    && value.pages.every((page) => isRecord(page)
+      && typeof page.id === "string"
+      && Number.isSafeInteger(page.number)
+      && (page.number as number) > 0
+      && typeof page.title === "string"
+      && Array.isArray(page.panels)
+      && page.panels.length <= 100
+      && page.panels.every((panel) => isRecord(panel)
+        && typeof panel.id === "string"
+        && typeof panel.label === "string"
+        && typeof panel.beat === "string"
+        && typeof panel.artNote === "string"
+        && ["blue", "rose", "gold", "mint"].includes(String(panel.tone))
+        && ["wide", "square", "tall"].includes(String(panel.layout))
+        && Array.isArray(panel.dialogue)
+        && panel.dialogue.length <= 100
+        && panel.dialogue.every((line) => isRecord(line)
+          && typeof line.id === "string"
+          && typeof line.text === "string"
+          && typeof line.speaker === "string"
+          && ["speech", "caption", "sfx"].includes(String(line.kind)))));
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}

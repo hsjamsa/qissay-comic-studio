@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { adjacentPanelId, movePanelOnPage } from "./comicOperations.ts";
+import { loadProject, saveProject } from "./storage.ts";
+
+const validStoredProject = {
+  schemaVersion: 1,
+  title: "Test project",
+  subtitle: "Test",
+  updatedAt: "2026-12-23T00:00:00.000Z",
+  pages: [{ id: "page-1", number: 1, title: "Page 1", panels: [] }],
+};
+
+const page = {
+  id: "page-test",
+  number: 1,
+  title: "Test page",
+  panels: [
+    { id: "a", label: "01", beat: "First beat", artNote: "A", dialogue: [{ id: "line-a", speaker: "A", text: "first line", kind: "speech" }], tone: "blue", layout: "square" },
+    { id: "b", label: "02", beat: "Second beat", artNote: "B", dialogue: [{ id: "line-b", speaker: "B", text: "second line", kind: "caption" }], tone: "rose", layout: "wide" },
+    { id: "c", label: "03", beat: "Third beat", artNote: "C", dialogue: [], tone: "mint", layout: "tall" },
+  ],
+};
+
+test("moving a panel changes order while keeping the panel's content attached", () => {
+  const moved = movePanelOnPage(page, "b", -1);
+
+  assert.deepEqual(moved.panels.map((panel) => panel.id), ["b", "a", "c"]);
+  assert.equal(moved.panels[0].dialogue[0].text, "second line");
+  assert.equal(moved.panels[0].label, "01");
+  assert.equal(moved.panels[1].label, "02");
+  assert.deepEqual(page.panels.map((panel) => panel.id), ["a", "b", "c"]);
+});
+
+test("moving past either end leaves the page unchanged", () => {
+  assert.equal(movePanelOnPage(page, "a", -1), page);
+  assert.equal(movePanelOnPage(page, "c", 1), page);
+  assert.equal(movePanelOnPage(page, "missing", 1), page);
+});
+
+test("keyboard panel navigation clamps to the first and last panel", () => {
+  assert.equal(adjacentPanelId(page, "b", -1), "a");
+  assert.equal(adjacentPanelId(page, "b", 1), "c");
+  assert.equal(adjacentPanelId(page, "a", -1), "a");
+  assert.equal(adjacentPanelId(page, "c", 1), "c");
+});
+
+test("unreadable saved data is reported without returning a replacement project", () => {
+  globalThis.window = { localStorage: { getItem: () => "{broken json" } };
+
+  assert.deepEqual(loadProject(), {
+    project: null,
+    error: "The saved project could not be opened. The original has not been changed.",
+  });
+});
+
+test("saved data with missing panel fields is rejected", () => {
+  globalThis.window = { localStorage: { getItem: () => JSON.stringify({ ...validStoredProject, pages: [{ ...validStoredProject.pages[0], panels: [{ id: "bad-panel" }] }] }) } };
+
+  const result = loadProject();
+  assert.equal(result.project, null);
+  assert.match(result.error, /could not be read/);
+});
+
+test("storage write failures return a clear warning", () => {
+  globalThis.window = { localStorage: { setItem: () => { throw new Error("quota exceeded"); } } };
+
+  assert.deepEqual(saveProject(validStoredProject), {
+    ok: false,
+    message: "Your browser could not save this project. Export or copy your work before closing this page.",
+  });
+});
