@@ -78,7 +78,7 @@ This is the project's decision log. Draft choices are reversible and are not rep
 
 **Choice for now:** Use Qissay in the app, docs, and package name. The browser storage key stays `comic-studio.project.v1` so saved work is not lost; renaming it needs a migration and is a separate change.
 
-**Owner next steps:** Decide whether to keep Qissay given the existing business. A proper check needs a trademark search in the target countries (for example USPTO, EUIPO, and national offices). A lawyer is recommended, since this affects the brand and domain.
+**Owner decision:** Keep Qissay. The owner holds the domain qissay.com, has held it for years, and accepts the risk that the Lahore business is using a similar name. Domain ownership does not by itself give trademark rights, so a trademark search in the target countries (for example USPTO, EUIPO, and national offices) is still recommended before a commercial launch.
 
 ## ADR-0009 — Graphify code map not adopted for now
 
