@@ -19,5 +19,6 @@
 ## Naming, license holder, and tooling review
 
 - Product name set to Qissay (owner choice; domain qissay.com owned by owner). MIT copyright holder set to Ishraqi Designs (www.ishraqi.com).
+- Owner chose to keep the Qissay name (conflict still needs a legal check before launch). GitHub repo renamed to `qissay-comic-studio`; local remote updated.
 - Brand conflict found with an existing Qissay business (qissay.co). Flagged to owner (ADR-0008); not legally cleared.
 - Graphify reviewed: open-source (Apache-2.0) tool that builds a queryable map of code and docs (PyPI package `graphifyy`). Not adopted now: the repo is small, so search and reading are already quick; it adds a Python tool and assistant-specific skills. Revisit at roughly 100+ files or several developers (ADR-0009). Nothing was installed.

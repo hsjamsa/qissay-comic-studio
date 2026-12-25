@@ -62,7 +62,7 @@ This is the project's decision log. Draft choices are reversible and are not rep
 
 **Choice:** MIT. Dependency check: React, React DOM, Vite, and the type packages are MIT; TypeScript (dev tool only) is Apache-2.0. Both are compatible with MIT. MIT is simple and permissive, so anyone can reuse it, including commercially. A stronger copyleft license (e.g., AGPL) would stop closed forks but adds more obligations; revisit if you want that. Comic projects a user creates are their own work and are not covered by this license.
 
-**Publishing:** public repository `comic-studio` (working title) under the GitHub account hsjamsa. The name can change later.
+**Publishing:** public repository `qissay-comic-studio` under the GitHub account hsjamsa (renamed from `comic-studio` after the owner chose the Qissay name).
 
 ## ADR-0007 — Browser storage accepted for the prototype only
 
