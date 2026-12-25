@@ -22,3 +22,9 @@
 - Owner chose to keep the Qissay name (conflict still needs a legal check before launch). GitHub repo renamed to `qissay-comic-studio`; local remote updated.
 - Brand conflict found with an existing Qissay business (qissay.co). Flagged to owner (ADR-0008); not legally cleared.
 - Graphify reviewed: open-source (Apache-2.0) tool that builds a queryable map of code and docs (PyPI package `graphifyy`). Not adopted now: the repo is small, so search and reading are already quick; it adds a Python tool and assistant-specific skills. Revisit at roughly 100+ files or several developers (ADR-0009). Nothing was installed.
+
+## Story notes and characters (FR-06, partial)
+
+- Story and Characters tabs now let the writer add, edit, and delete story notes and characters, with a confirm step on delete. Data is stored with the project; older saves still open (schema version unchanged).
+- Not yet built: reordering of notes/characters and linking characters to panels.
+- Tests: `npm run build`, `npm run typecheck`, and `npm test` (8 of 8) pass. Browser check: note card renders, fields are labelled, focus is visible.

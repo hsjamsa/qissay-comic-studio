@@ -22,10 +22,24 @@ export interface ComicPage {
   panels: ComicPanel[];
 }
 
+export interface StoryNote {
+  id: string;
+  title: string;
+  body: string;
+}
+
+export interface Character {
+  id: string;
+  name: string;
+  description: string;
+}
+
 export interface ComicProject {
   schemaVersion: 1;
   title: string;
   subtitle: string;
   updatedAt: string;
+  notes?: StoryNote[];
+  characters?: Character[];
   pages: ComicPage[];
 }

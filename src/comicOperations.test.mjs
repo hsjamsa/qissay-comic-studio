@@ -62,6 +62,24 @@ test("saved data with missing panel fields is rejected", () => {
   assert.match(result.error, /could not be read/);
 });
 
+test("projects saved before story notes and characters existed still load", () => {
+  globalThis.window = { localStorage: { getItem: () => JSON.stringify(validStoredProject) } };
+
+  const result = loadProject();
+  assert.equal(result.error, null);
+  assert.equal(result.project.title, "Test project");
+});
+
+test("story notes and characters are loaded when present and malformed ones are rejected", () => {
+  const good = { ...validStoredProject, notes: [{ id: "n1", title: "Premise", body: "A lighthouse keeper" }], characters: [{ id: "c1", name: "Mara", description: "Radio tech" }] };
+  globalThis.window = { localStorage: { getItem: () => JSON.stringify(good) } };
+  assert.equal(loadProject().error, null);
+
+  const bad = { ...validStoredProject, characters: [{ id: "c1" }] };
+  globalThis.window = { localStorage: { getItem: () => JSON.stringify(bad) } };
+  assert.equal(loadProject().project, null);
+});
+
 test("storage write failures return a clear warning", () => {
   globalThis.window = { localStorage: { setItem: () => { throw new Error("quota exceeded"); } } };
 

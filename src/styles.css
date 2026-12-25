@@ -233,3 +233,14 @@ h1, h2, h3, p { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Story notes and characters */
+.record-view { display: flex; flex-direction: column; gap: 16px; max-width: 680px; width: 100%; margin: 0 auto; padding: 24px 0; }
+.record-section { display: flex; flex-direction: column; gap: 12px; }
+.record-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.record-heading h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 24px; }
+.record-card { display: flex; flex-direction: column; gap: 6px; border: 1px solid #e2e0d8; border-radius: 8px; background: #fffefa; padding: 14px; }
+.record-card .field-title { margin-top: 4px; font-size: 10px; font-weight: 700; color: #383b35; }
+.record-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
+.record-view .return-button { align-self: flex-start; }
+.record-card .text-field:focus, .record-section button:focus-visible { outline: 2px solid #607866; outline-offset: 2px; }

@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import { initialProject } from "./initialProject";
 import { adjacentPanelId, movePanelOnPage } from "./comicOperations";
 import { loadProject, saveProject } from "./storage";
+import { CharactersPanel, StoryNotesPanel } from "./StoryPanels";
 import type { ComicPage, ComicPanel, ComicProject } from "./types";
 
 const sections = ["Story", "Pages", "Characters"] as const;
@@ -266,14 +267,14 @@ function App() {
                 <div className="page-footer"><span><kbd>←</kbd><kbd>→</kbd> Move panel focus</span><span>Reading order <b>↘</b></span><span>Local project</span></div>
               </>
             ) : (
-              <section className="coming-panel">
-                <span className="coming-icon">{activeSection === "Story" ? "✳" : "◉"}</span>
-                <p className="eyebrow">{activeSection === "Story" ? "THE BIG PICTURE" : "YOUR CAST"}</p>
-                <h2>{activeSection === "Story" ? "Every story starts somewhere." : "Characters make the world feel lived in."}</h2>
-                <p>{activeSection === "Story" ? "Keep the premise, tone, and big questions close to the pages they shape." : "Keep names, visual notes, and continuity details together as the story grows."}</p>
-                <span className="coming-badge">This section is being shaped</span>
+              <div className="record-view">
+                {activeSection === "Story" ? (
+                  <StoryNotesPanel notes={project.notes ?? []} onChange={(notes) => setProject((current) => ({ ...current, notes, updatedAt: new Date().toISOString() }))} />
+                ) : (
+                  <CharactersPanel characters={project.characters ?? []} onChange={(characters) => setProject((current) => ({ ...current, characters, updatedAt: new Date().toISOString() }))} />
+                )}
                 <button className="quiet-button return-button" type="button" onClick={() => setActiveSection("Pages")}>Go to storyboard →</button>
-              </section>
+              </div>
             )}
           </section>
 
