@@ -2,7 +2,7 @@
 
 ## Product and roles
 
-This project is a comic-development studio, working title **Comic Studio** (final name not chosen).
+This project is a comic-development studio, product name **Qissay** (owner choice; a brand conflict with an existing "Qissay" business is being reviewed).
 
 - **Product owner and final approver: the user.** The user is nontechnical. Ask product questions in plain language, explain meaningful trade-offs without jargon, and make the app testable without requiring the user to read code. Never imply that user review has happened until the user has done it.
 - **AI project partner: the coding assistant in this thread.** Own research, product/system design, UX/UI design, implementation, testing, security/privacy review, compliance research, planning, project management, and technical and user-facing documentation. Keep this charter in project context and update it if the owner changes roles or scope.

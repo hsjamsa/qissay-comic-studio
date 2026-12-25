@@ -1,4 +1,4 @@
-# Comic Studio (working title)
+# Qissay (product name; domain qissay.com owned by owner)
 
 A creator-first workspace for developing comics—from story notes and scripts to panels, page layouts, lettering, and export—without taking creative control away from the creator.
 

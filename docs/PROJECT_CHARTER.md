@@ -1,6 +1,6 @@
 # Project charter
 
-**Working title:** Comic Studio (generic working title; not a cleared product name)
+**Product name:** Qissay (owner choice; not yet trademark-cleared; an existing Qissay business exists, see DECISIONS ADR-0008)
 
 **Status:** Initial project foundation, December 2026
 

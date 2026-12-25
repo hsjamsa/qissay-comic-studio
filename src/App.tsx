@@ -294,7 +294,7 @@ function App() {
           </aside>
         </div>
 
-        <footer className="app-footer"><div><span className="footer-logo">P.</span><span>COMIC STUDIO</span><span className="footer-separator">·</span><span>DEVELOPMENT DRAFT</span></div><div><span className="footer-live-dot" />Your work is stored on this device <span className="footer-separator">·</span><button type="button" onClick={() => setNotice("A browser save is not a backup. Export and recovery tools are planned before this prototype should be trusted with valuable work.")}>About local saving</button></div></footer>
+        <footer className="app-footer"><div><span className="footer-logo">P.</span><span>QISSAY</span><span className="footer-separator">·</span><span>DEVELOPMENT DRAFT</span></div><div><span className="footer-live-dot" />Your work is stored on this device <span className="footer-separator">·</span><button type="button" onClick={() => setNotice("A browser save is not a backup. Export and recovery tools are planned before this prototype should be trusted with valuable work.")}>About local saving</button></div></footer>
       </main>
       <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">{notice}</div>
     </div>

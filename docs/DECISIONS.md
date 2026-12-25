@@ -70,6 +70,20 @@ This is the project's decision log. Draft choices are reversible and are not rep
 
 **Choice:** Keep data in browser `localStorage`, label it temporary, and block a stable release until export/import and recovery are built and tested.
 
+## ADR-0008 — Product name: Qissay
+
+**Status:** Owner chose "Qissay"; the owner already holds the domain qissay.com.
+
+**Known conflict (resolve before any launch):** A Lahore, Pakistan cultural and creative retail brand called Qissay exists (qissay.co; LinkedIn lists a 2023 founding). A similar name, Qissasy, is a children's story app on Google Play. Our name searches found no software trademark entry, but that is not a legal clearance.
+
+**Choice for now:** Use Qissay in the app, docs, and package name. The browser storage key stays `comic-studio.project.v1` so saved work is not lost; renaming it needs a migration and is a separate change.
+
+**Owner next steps:** Decide whether to keep Qissay given the existing business. A proper check needs a trademark search in the target countries (for example USPTO, EUIPO, and national offices). A lawyer is recommended, since this affects the brand and domain.
+
+## ADR-0009 — Graphify code map not adopted for now
+
+See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches roughly 100+ files or several developers work on it.
+
 ## Decisions requiring owner input before commitment
 
 1. What should the project be called? (Working title for now; candidates are in the project log for owner choice.)

@@ -26,7 +26,7 @@ The prototype tries to save project data in this browser on this device. Clearin
 
 ## How to try the prototype
 
-1. Open the Comic Studio page.
+1. Open the Qissay page.
 2. Select one of the panels in the large page preview.
 3. Edit its scene description or any dialogue line on the right; use “Add line” to create another.
 4. Try “Move earlier” or “Move later” and check that the text stays with the same panel.
