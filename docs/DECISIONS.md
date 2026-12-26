@@ -125,3 +125,16 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Rules that follow: real file save/open must reject path traversal and unsafe names; autosave must not overwrite without a backup copy; tests cover the save/load round trip.
 - Limits: no code-signing certificate yet, so Windows will show an "unknown publisher" warning. Signing costs money and needs owner approval at release.
 - Owner decision needed later: release, publishing, and any code-signing cost.
+
+## ADR-0013 — Desktop product plus a free browser try-it page; signing costs researched (recommendation)
+
+- Owner question (direct): was desktop-only a good decision, or should Qissay be both web and desktop? Also asked what code signing costs. Product direction is the owner's call, so this is a recommendation pending owner confirmation.
+- Recommendation: keep the desktop app as the product. A full web app would need servers, accounts, and hosted storage for other people's comic drafts — the cost and privacy burden ADR-0012 set out to avoid. The same code already runs in a browser, so a static "try it in the browser" demo page (work stays in that browser only, not a backup) can be offered later at no cost if wanted. Revisit only if collaboration (several people on one comic) becomes a goal.
+- Signing, researched 2026-12-23 (prices change; check before buying):
+  - SignPath Foundation: free Windows signing for qualifying open-source projects. Requires an OSI license (MIT qualifies), an already released and maintained project, and an automated build on SignPath.io. Certificate shows "SignPath Foundation" as publisher. First route to try.
+  - Microsoft Azure Artifact Signing (formerly Trusted Signing): $9.99/month Basic (5,000 signatures) or $99.99/month Premium. Public Trust certificates are limited to organizations in listed countries with 3+ years of verifiable history; individual developers only in the USA and Canada, and individual onboarding has been limited. Not available in Pakistan, so not a route for now.
+  - Commercial OV certificate: SSL.com from $129/year; key must be in hardware (YubiKey +$379 one-off, or cloud signing service). Sectigo about $345/year. Since March 2026 certificates are valid at most 460 days, so longer terms are reissued.
+  - EV certificate: SSL.com $349/year, Sectigo about $411/year; gives immediate SmartScreen reputation. Not needed at this stage.
+  - macOS later: Apple Developer Program $99/year covers Developer ID signing and notarization. Linux needs no paid signing.
+- Practical plan: no signing cost now while the app is tested locally. Apply for the free open-source route at first public release; commercial OV (about $130–$400/year plus hardware key) only as fallback and only with owner approval.
+- No action taken on accounts, paid services, or publishing. Owner decision needed: confirm desktop product + optional browser demo, and whether to pursue free signing at first release.
