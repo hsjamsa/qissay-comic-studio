@@ -20,7 +20,11 @@ It is meant to help you keep a comic's idea, characters, script, page plan, artw
 
 ## What it does not do yet
 
-It is not a finished comic-making product. It does not yet offer project backup/export, undo, multiple story/character editors, image import, full version history, collaboration, professional lettering, print-ready files, AI art, or cloud backup. Please do not rely on it as your only copy of valuable work yet.
+It is not a finished comic-making product. It does not yet offer project backup/export, multiple story/character editors, image import, full version history, collaboration, professional lettering, print-ready files, AI art, or cloud backup. Please do not rely on it as your only copy of valuable work yet.
+
+## Undo and redo
+
+Use the **Undo** and **Redo** buttons in the top bar, or press Ctrl+Z and Ctrl+Y (Cmd+Z on a Mac). Up to 100 steps are remembered while the app is open; the history is cleared when you close the app or open a different file. Deleting a story note or character can be undone, so there is no confirmation question.
 
 ## Where work is kept
 

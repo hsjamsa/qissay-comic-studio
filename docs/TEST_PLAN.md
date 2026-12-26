@@ -66,3 +66,16 @@ Use the desktop app.
 6. Make an edit and close the window before the save finishes. Expect the window to close and the edit to be in the file.
 
 Automated: `npm test` covers the autosave timing, queued writes, stale-write protection, failures, and save-before-close flush (`src/autosave.test.mjs`).
+
+## Undo and redo (owner walkthrough)
+
+Use the desktop app or the browser version.
+
+1. Open a project. Click **Undo** before making any change: expect it to be greyed out.
+2. Type a few words into a scene description, pause, then type more. Press Ctrl+Z: expect the words typed in the same burst to go back together.
+3. Press Ctrl+Y: expect the text to come back. Press Ctrl+Z inside a dialogue box: expect the same behaviour.
+4. Add a story note, then delete it. Press Ctrl+Z: expect the note to come back, with no question asked when deleting.
+5. Change the project title, then use the Undo button: expect the old title.
+6. Open a different project file: expect Undo to be greyed out again.
+
+Automated: `npm test` covers the history (`src/history.test.mjs`): merging, the 100-step limit, copies, and redo clearing.

@@ -147,3 +147,12 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
   - macOS later: Apple Developer Program $99/year covers Developer ID signing and notarization. Linux needs no paid signing.
 - Practical plan: no signing cost now while the app is tested locally. Apply for the free open-source route at first public release; commercial OV (about $130–$400/year plus hardware key) only as fallback and only with owner approval.
 - Owner confirmed (direct: "yes", 2026-12-23): desktop app is the product, with an optional free browser try-it demo page later. No full web app. Signing route (free open-source route first, paid only with owner approval) is decided at first public release.
+
+## ADR-0015 — Undo and redo (in memory, per session)
+
+- Decision (assistant, routine under ADR-0010): undo/redo keeps up to 100 steps of project snapshots in memory for the current session. Not saved to the project file, so the file format stays unchanged. Opening a file starts a fresh history.
+- Typing in the same field within 1.2 seconds merges into one step, so each word is not a separate step. Changes to different fields or items start a new step.
+- Ctrl+Z / Ctrl+Y (and Ctrl+Shift+Z, Cmd on Mac) work everywhere, including inside text boxes, with Undo/Redo buttons in the top bar.
+- Deleting a story note or character is undone with Undo instead of a "Are you sure?" question, so one undo replaces the confirmation.
+- Why: the owner is not technical; undo is safer than confirmation prompts and was the owner's second priority. Snapshots are copies, so a later edit cannot change an earlier step. Persisting history to disk was rejected for now (more file data, more privacy surface).
+- Tests: `src/history.test.mjs` (17 checks). Manual walkthrough in `docs/TEST_PLAN.md`.

@@ -6,15 +6,15 @@ export function makeRecordId(prefix: string) {
 
 type StoryProps = {
   notes: StoryNote[];
-  onChange: (notes: StoryNote[]) => void;
+  onChange: (notes: StoryNote[], coalesceKey?: string) => void;
 };
 
 export function StoryNotesPanel({ notes, onChange }: StoryProps) {
   function update(id: string, patch: Partial<StoryNote>) {
-    onChange(notes.map((note) => (note.id === id ? { ...note, ...patch } : note)));
+    const field = Object.keys(patch).join(",");
+    onChange(notes.map((note) => (note.id === id ? { ...note, ...patch } : note)), `note:${id}:${field}`);
   }
   function remove(id: string) {
-    if (!window.confirm("Delete this story note? This cannot be undone.")) return;
     onChange(notes.filter((note) => note.id !== id));
   }
 
@@ -40,15 +40,15 @@ export function StoryNotesPanel({ notes, onChange }: StoryProps) {
 
 type CharacterProps = {
   characters: Character[];
-  onChange: (characters: Character[]) => void;
+  onChange: (characters: Character[], coalesceKey?: string) => void;
 };
 
 export function CharactersPanel({ characters, onChange }: CharacterProps) {
   function update(id: string, patch: Partial<Character>) {
-    onChange(characters.map((character) => (character.id === id ? { ...character, ...patch } : character)));
+    const field = Object.keys(patch).join(",");
+    onChange(characters.map((character) => (character.id === id ? { ...character, ...patch } : character)), `character:${id}:${field}`);
   }
   function remove(id: string) {
-    if (!window.confirm("Delete this character? Dialogue already written on pages stays as it is.")) return;
     onChange(characters.filter((character) => character.id !== id));
   }
 

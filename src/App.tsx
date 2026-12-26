@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Autosave } from "./autosave";
 import type { AutosaveStatus } from "./autosave";
+import { History } from "./history";
 import { initialProject } from "./initialProject";
 import { adjacentPanelId, movePanelOnPage, readingOrder } from "./comicOperations";
 import { loadProject, saveProject } from "./storage";
@@ -42,6 +43,56 @@ function App() {
   const projectRef = useRef(project);
   projectRef.current = project;
   const notifiedProjectRef = useRef(project);
+  const undoHistoryRef = useRef<History<ComicProject> | null>(null);
+  if (!undoHistoryRef.current) undoHistoryRef.current = new History<ComicProject>(project);
+  const undoHistory = undoHistoryRef.current;
+  const [historyButtons, setHistoryButtons] = useState({ canUndo: false, canRedo: false });
+
+  function syncHistoryButtons() {
+    setHistoryButtons({ canUndo: undoHistory.canUndo, canRedo: undoHistory.canRedo });
+  }
+
+  /** Every project change goes through here so it can be undone. Same key = typing that merges into one step. */
+  function commitProject(update: (current: ComicProject) => ComicProject, coalesceKey?: string) {
+    const current = projectRef.current;
+    const next = update(current);
+    if (next === current) return;
+    projectRef.current = next;
+    undoHistory.record(next, coalesceKey);
+    syncHistoryButtons();
+    setProject(next);
+  }
+
+  function restoreSnapshot(snapshot: ComicProject, message: string) {
+    projectRef.current = snapshot;
+    if (!snapshot.pages.some((page) => page.id === activePageId)) {
+      setActivePageId(snapshot.pages[0]?.id ?? "");
+      setActivePanelId(snapshot.pages[0]?.panels[0]?.id ?? "");
+    }
+    setProject(snapshot);
+    syncHistoryButtons();
+    setNotice(message);
+  }
+
+  function undoEdit() {
+    if (previewOpen) return;
+    const snapshot = undoHistory.undo();
+    if (!snapshot) {
+      setNotice("Nothing to undo.");
+      return;
+    }
+    restoreSnapshot(snapshot, "Undone.");
+  }
+
+  function redoEdit() {
+    if (previewOpen) return;
+    const snapshot = undoHistory.redo();
+    if (!snapshot) {
+      setNotice("Nothing to redo.");
+      return;
+    }
+    restoreSnapshot(snapshot, "Redone.");
+  }
 
   async function saveToFile(askForLocation: boolean) {
     let path = autosave.targetPath;
@@ -79,6 +130,9 @@ function App() {
       return;
     }
     autosave.loadSaved(result.value.path, result.value.project);
+    undoHistory.reset(result.value.project);
+    projectRef.current = result.value.project;
+    syncHistoryButtons();
     setProject(result.value.project);
     setActivePageId(result.value.project.pages[0]?.id ?? "");
     setActivePanelId(result.value.project.pages[0]?.panels[0]?.id ?? "");
@@ -157,20 +211,20 @@ function App() {
     }
   }, [activePage, activePanelId]);
 
-  function updatePage(pageId: string, update: (page: ComicPage) => ComicPage) {
-    setProject((current) => ({
+  function updatePage(pageId: string, update: (page: ComicPage) => ComicPage, coalesceKey?: string) {
+    commitProject((current) => ({
       ...current,
       updatedAt: new Date().toISOString(),
       pages: current.pages.map((page) => page.id === pageId ? update(page) : page),
-    }));
+    }), coalesceKey);
   }
 
-  function updatePanel(panelId: string, update: (panel: ComicPanel) => ComicPanel) {
+  function updatePanel(panelId: string, update: (panel: ComicPanel) => ComicPanel, coalesceKey?: string) {
     if (!activePage) return;
     updatePage(activePage.id, (page) => ({
       ...page,
       panels: page.panels.map((panel) => panel.id === panelId ? update(panel) : panel),
-    }));
+    }), coalesceKey);
   }
 
   function updateDialogue(lineId: string, text: string) {
@@ -178,7 +232,7 @@ function App() {
     updatePanel(activePanel.id, (panel) => ({
       ...panel,
       dialogue: panel.dialogue.map((line) => line.id === lineId ? { ...line, text } : line),
-    }));
+    }), `dialogue:${lineId}`);
   }
 
   function addDialogueLine() {
@@ -229,7 +283,7 @@ function App() {
       title: "Untitled page",
       panels: [],
     };
-    setProject((current) => ({ ...current, updatedAt: new Date().toISOString(), pages: [...current.pages, page] }));
+    commitProject((current) => ({ ...current, updatedAt: new Date().toISOString(), pages: [...current.pages, page] }));
     setActivePageId(page.id);
     setActivePanelId("");
     setActiveSection("Pages");
@@ -237,8 +291,24 @@ function App() {
   }
 
   function updateTitle(event: ChangeEvent<HTMLInputElement>) {
-    setProject((current) => ({ ...current, title: event.target.value, updatedAt: new Date().toISOString() }));
+    commitProject((current) => ({ ...current, title: event.target.value, updatedAt: new Date().toISOString() }), "title");
   }
+
+  useEffect(() => {
+    function handleUndoShortcut(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      const isUndo = key === "z" && !event.shiftKey;
+      const isRedo = key === "y" || (key === "z" && event.shiftKey);
+      if (!isUndo && !isRedo) return;
+      if (previewOpen) return;
+      event.preventDefault();
+      if (isUndo) undoEdit();
+      else redoEdit();
+    }
+    window.addEventListener("keydown", handleUndoShortcut);
+    return () => window.removeEventListener("keydown", handleUndoShortcut);
+  });
 
   useEffect(() => {
     function handlePanelNavigation(event: KeyboardEvent) {
@@ -308,6 +378,10 @@ function App() {
             <span className="project-menu" aria-hidden="true">⌄</span>
           </div>
           <div className="topbar-right">
+            <div className="history-buttons" role="group" aria-label="Undo and redo">
+              <button className="quiet-button" type="button" onClick={undoEdit} disabled={!historyButtons.canUndo} title="Undo (Ctrl+Z)" aria-keyshortcuts="Control+Z">↶ Undo</button>
+              <button className="quiet-button" type="button" onClick={redoEdit} disabled={!historyButtons.canRedo} title="Redo (Ctrl+Y)" aria-keyshortcuts="Control+Y">↷ Redo</button>
+            </div>
             <span className={`save-status ${saveStatus.status === "error" ? "save-error" : saveStatus.status === "saving" ? "save-saving" : saveStatus.status === "off" ? "save-off" : ""}`} role="status" title={statusDetail} aria-label={`${statusLabel}. ${statusDetail}`}>
               <span className="save-dot" aria-hidden="true" />
               {statusLabel}
@@ -392,9 +466,9 @@ function App() {
             ) : (
               <div className="record-view">
                 {activeSection === "Story" ? (
-                  <StoryNotesPanel notes={project.notes ?? []} onChange={(notes) => setProject((current) => ({ ...current, notes, updatedAt: new Date().toISOString() }))} />
+                  <StoryNotesPanel notes={project.notes ?? []} onChange={(notes, coalesceKey) => commitProject((current) => ({ ...current, notes, updatedAt: new Date().toISOString() }), coalesceKey)} />
                 ) : (
-                  <CharactersPanel characters={project.characters ?? []} onChange={(characters) => setProject((current) => ({ ...current, characters, updatedAt: new Date().toISOString() }))} />
+                  <CharactersPanel characters={project.characters ?? []} onChange={(characters, coalesceKey) => commitProject((current) => ({ ...current, characters, updatedAt: new Date().toISOString() }), coalesceKey)} />
                 )}
                 <button className="quiet-button return-button" type="button" onClick={() => setActiveSection("Pages")}>Go to storyboard →</button>
               </div>
@@ -406,7 +480,7 @@ function App() {
             {activePanel ? (
               <>
                 <div className="selected-panel-card"><div className={`selected-panel-art panel-${activePanel.tone}`} aria-hidden="true"><span className="scene-sun" /><span className="scene-horizon" /><span className="scene-shape scene-shape-one" /><span className="scene-shape scene-shape-two" /><span className="scene-grain" /></div><div className="selected-card-copy"><span className="eyebrow">PANEL {activePanel.label}</span><p>{activePanel.beat}</p></div></div>
-                <div className="inspector-section"><div className="field-heading"><label htmlFor="scene-description">Scene description</label><span>{activePanel.beat.length} characters</span></div><textarea id="scene-description" className="text-field scene-field" value={activePanel.beat} onChange={(event) => updatePanel(activePanel.id, (panel) => ({ ...panel, beat: event.target.value }))} rows={4} /><p className="field-help">What does the reader see in this moment?</p></div>
+                <div className="inspector-section"><div className="field-heading"><label htmlFor="scene-description">Scene description</label><span>{activePanel.beat.length} characters</span></div><textarea id="scene-description" className="text-field scene-field" value={activePanel.beat} onChange={(event) => updatePanel(activePanel.id, (panel) => ({ ...panel, beat: event.target.value }), `beat:${activePanel.id}`)} rows={4} /><p className="field-help">What does the reader see in this moment?</p></div>
                 <div className="inspector-section dialogue-section"><div className="field-heading"><span>Lettering &amp; dialogue</span><button className="text-link" type="button" onClick={addDialogueLine}>＋ Add line</button></div>{activePanel.dialogue.length === 0 && <p className="empty-dialogue">No dialogue yet. Add a line for speech, narration, or a sound effect.</p>}{activePanel.dialogue.map((line, index) => <div className="dialogue-entry" key={line.id}><div className="speaker-label"><span className="speaker-dot" />{line.speaker}<span className="line-type">{line.kind}</span></div><label className="sr-only" htmlFor={`dialogue-text-${index}`}>{line.speaker} {line.kind} text</label><textarea id={`dialogue-text-${index}`} className="text-field dialogue-field" placeholder="Write dialogue or a caption…" value={line.text} onChange={(event) => updateDialogue(line.id, event.target.value)} rows={3} /></div>)}<p className="field-help">Text stays editable and separate from your artwork.</p></div>
                 <div className="inspector-section"><div className="field-heading"><span>Artist's note</span><button className="text-link" type="button" onClick={() => setNotice("Artwork references can be attached in a future iteration.")}>＋ Reference</button></div><div className="artist-note"><span className="note-icon">✳</span><p>{activePanel.artNote}</p><button type="button" aria-label="Edit artist note" onClick={() => { const replacement = window.prompt("Artist's note", activePanel.artNote); if (replacement !== null) updatePanel(activePanel.id, (panel) => ({ ...panel, artNote: replacement })); }}>↗</button></div></div>
                 <div className="inspector-section reorder-section"><span className="field-title">Panel order</span><div className="reorder-buttons"><button type="button" onClick={() => movePanel(-1)} disabled={activePage?.panels[0]?.id === activePanel.id}>↑ <span>Move earlier</span></button><button type="button" onClick={() => movePanel(1)} disabled={activePage?.panels[activePage.panels.length - 1]?.id === activePanel.id}>↓ <span>Move later</span></button></div></div>

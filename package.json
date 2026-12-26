@@ -10,7 +10,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/comicOperations.test.mjs src/autosave.test.mjs",
+    "test": "node --experimental-strip-types --test src/comicOperations.test.mjs src/autosave.test.mjs src/history.test.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build"

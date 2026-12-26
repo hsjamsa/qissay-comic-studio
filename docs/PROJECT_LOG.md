@@ -59,5 +59,11 @@
 - Closing: with a file attached and unsaved changes, the app tries to save first, keeps the window open on failure, and otherwise closes. With no file attached, it asks for confirmation before closing. Added the `core:window:allow-destroy` permission needed after a successful save-on-close.
 - Tests: `npm test` 22 of 22 (12 new autosave checks covering debounce, coalescing, serialized writes, Clean baseline on open, forced Save as, stale-write protection, failure status, flush and retry); `npm run build` and `npm run typecheck` pass; `cargo test` 3 of 3 pass; `tauri build --debug` produced fresh NSIS and MSI debug bundles.
 - Desktop check: launched the rebuilt app and confirmed the process is running and responding with the Qissay window. The desktop session was locked, so the native close confirmation and save-on-close path could not be clicked through by the assistant; they are listed for the owner walkthrough in `docs/TEST_PLAN.md`.
-- Not built yet: undo/redo (next), more comic tools, export, release signing.
+- Not built yet: more comic tools, export, release signing.
+
+## Undo and redo (second item in the owner's order)
+
+- Added `src/history.ts` (session history, 100 steps, typing merges within 1.2 s per field, snapshots are copies). Every project change goes through one commit path; Undo/Redo buttons and Ctrl+Z / Ctrl+Y. Open file resets history. Story note and character deletes no longer ask for confirmation. ADR-0015.
+- Tests: `npm test` 35 of 35 pass (17 new history checks); `npm run build` and `npm run typecheck` pass; `cargo test` 3 of 3 pass.
+- Not verified by the assistant: undo inside the native desktop window (click-through). Listed in `docs/TEST_PLAN.md` for the owner walkthrough.
 
