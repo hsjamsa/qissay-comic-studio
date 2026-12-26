@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { adjacentPanelId, movePanelOnPage } from "./comicOperations.ts";
+import { adjacentPanelId, movePanelOnPage, readingOrder } from "./comicOperations.ts";
 import { loadProject, saveProject } from "./storage.ts";
 
 const validStoredProject = {
@@ -87,4 +87,19 @@ test("storage write failures return a clear warning", () => {
     ok: false,
     message: "Your browser could not save this project. Export or copy your work before closing this page.",
   });
+});
+
+test("reading order lists pages by number and panels in saved order", () => {
+  const pages = [
+    { id: "p2", number: 2, title: "Second", panels: [{ id: "c", label: "01", beat: "C", artNote: "", dialogue: [], tone: "blue", layout: "wide" }] },
+    { id: "p1", number: 1, title: "First", panels: [
+      { id: "a", label: "01", beat: "A", artNote: "", dialogue: [{ id: "l", speaker: "MARA", text: "Hi", kind: "speech" }], tone: "blue", layout: "wide" },
+      { id: "b", label: "02", beat: "B", artNote: "", dialogue: [], tone: "gold", layout: "square" },
+    ] },
+  ];
+  const steps = readingOrder(pages);
+  assert.deepEqual(steps.map((s) => s.panelId), ["a", "b", "c"]);
+  assert.deepEqual(steps.map((s) => s.pageNumber), [1, 1, 2]);
+  assert.equal(steps[0].dialogue[0].text, "Hi");
+  assert.equal(pages[0].number, 2, "source pages must not be reordered");
 });

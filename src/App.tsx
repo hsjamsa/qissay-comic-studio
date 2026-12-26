@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent } from "react";
 import { initialProject } from "./initialProject";
-import { adjacentPanelId, movePanelOnPage } from "./comicOperations";
+import { adjacentPanelId, movePanelOnPage, readingOrder } from "./comicOperations";
 import { loadProject, saveProject } from "./storage";
 import { CharactersPanel, StoryNotesPanel } from "./StoryPanels";
 import type { ComicPage, ComicPanel, ComicProject } from "./types";
@@ -22,6 +22,7 @@ function App() {
   const [saveState, setSaveState] = useState<"saved" | "error">(initialLoad.error ? "error" : "saved");
   const [saveMessage, setSaveMessage] = useState(initialLoad.error ?? "");
   const [notice, setNotice] = useState(initialLoad.error ?? "");
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     if (!notice) return;
@@ -205,7 +206,7 @@ function App() {
                 <h1 id="page-heading">{activeSection === "Pages" ? activePage?.title ?? "New page" : activeSection === "Story" ? "Story overview" : "Characters"}</h1>
               </div>
               <div className="page-actions">
-                <button className="quiet-button" type="button" onClick={() => setNotice("Reader preview is a prototype; full-page read-through is coming next.")}>▷ <span>Preview</span></button>
+                <button className="quiet-button" type="button" onClick={() => setPreviewOpen(true)}>▷ <span>Preview</span></button>
                 <button className="primary-button" type="button" onClick={addPage}>＋ <span>New page</span></button>
               </div>
             </div>
@@ -297,6 +298,26 @@ function App() {
 
         <footer className="app-footer"><div><span className="footer-logo">P.</span><span>QISSAY</span><span className="footer-separator">·</span><span>DEVELOPMENT DRAFT</span></div><div><span className="footer-live-dot" />Your work is stored on this device <span className="footer-separator">·</span><button type="button" onClick={() => setNotice("A browser save is not a backup. Export and recovery tools are planned before this prototype should be trusted with valuable work.")}>About local saving</button></div></footer>
       </main>
+      {previewOpen && (
+        <div className="reader-overlay" role="dialog" aria-modal="true" aria-labelledby="reader-heading" onKeyDown={(event) => { if (event.key === "Escape") setPreviewOpen(false); }}>
+          <header className="reader-bar">
+            <h2 id="reader-heading">Reading preview</h2>
+            <button className="quiet-button" type="button" onClick={() => setPreviewOpen(false)} autoFocus>Close preview</button>
+          </header>
+          <main className="reader-strip" aria-label="Pages in reading order">
+            {readingOrder(project.pages).length === 0 && <p>No panels yet. Add a page to see the preview.</p>}
+            {readingOrder(project.pages).map((step) => (
+              <section className="reader-panel" key={step.panelId} aria-label={`Page ${step.pageNumber}, panel ${step.panelIndex}`}>
+                <p className="reader-meta">Page {step.pageNumber} · {step.pageTitle} · Panel {step.panelIndex}</p>
+                <p className="reader-beat">{step.beat}</p>
+                {step.dialogue.map((line) => (
+                  <p className={`reader-line reader-${line.kind}`} key={line.id}><strong>{line.speaker}:</strong> {line.text}</p>
+                ))}
+              </section>
+            ))}
+          </main>
+        </div>
+      )}
       <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">{notice}</div>
     </div>
   );

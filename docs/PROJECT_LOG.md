@@ -28,3 +28,11 @@
 - Story and Characters tabs now let the writer add, edit, and delete story notes and characters, with a confirm step on delete. Data is stored with the project; older saves still open (schema version unchanged).
 - Not yet built: reordering of notes/characters and linking characters to panels.
 - Tests: `npm run build`, `npm run typecheck`, and `npm test` (8 of 8) pass. Browser check: note card renders, fields are labelled, focus is visible.
+
+## Reading-order preview (FR-12)
+
+- Preview button opens a read-only vertical reader of all pages and panels in order (ADR-0011). Reading order comes from one tested function (`readingOrder`).
+- Checks: build passes; 9 of 9 tests pass; browser check confirmed 7 panels in order, focus on Close, Escape closes, saved project unchanged.
+- Security: text is rendered by React as plain text (no HTML injection). No network calls added.
+- Not built: artwork, phone-width frame, print layout.
+- Standing decision rule recorded (ADR-0010, AGENTS.md).

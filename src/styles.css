@@ -244,3 +244,16 @@ h1, h2, h3, p { margin-top: 0; }
 .record-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
 .record-view .return-button { align-self: flex-start; }
 .record-card .text-field:focus, .record-section button:focus-visible { outline: 2px solid #607866; outline-offset: 2px; }
+
+/* Reading-order preview (FR-12) */
+.reader-overlay { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: #f6f4ee; color: #1f2420; }
+.reader-bar { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; background: #fffefa; border-bottom: 1px solid #d8d5cc; }
+.reader-bar h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 20px; margin: 0; }
+.reader-strip { display: flex; flex-direction: column; gap: 16px; max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; }
+.reader-panel { border: 1px solid #d8d5cc; border-radius: 8px; background: #fffefa; padding: 16px; }
+.reader-meta { margin: 0 0 8px; font-size: 12px; color: #4a4f47; }
+.reader-beat { margin: 0 0 10px; font-size: 16px; line-height: 1.5; }
+.reader-line { margin: 6px 0; font-size: 15px; line-height: 1.5; }
+.reader-caption { font-style: italic; }
+.reader-sfx { font-weight: 700; text-transform: uppercase; }
+.reader-overlay button:focus-visible { outline: 2px solid #607866; outline-offset: 2px; }

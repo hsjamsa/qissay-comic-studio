@@ -84,6 +84,19 @@ This is the project's decision log. Draft choices are reversible and are not rep
 
 See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches roughly 100+ files or several developers work on it.
 
+## ADR-0010 — Standing rule: the assistant decides routine product questions
+
+- Owner statement (standing instruction): the owner is not technical. The assistant makes routine product, design, and technical decisions itself, based on research and the project requirements, and then reports the decision in plain language.
+- The assistant still stops and asks the owner only for decisions that materially affect product direction, privacy, legal exposure, cost, publishing, or irreversible work, and for any sign-off or release approval.
+- Every decision must be recorded here, with the evidence and the tests or checks that support it. Security and testing are required on every change.
+
+## ADR-0011 — Reading-order preview is a vertical strip in page order
+
+- Requirement: FR-12 (preview a full page sequence in reading order) and FR-10/FR-11 (panel boundaries; dialogue stays editable text).
+- Decision: the Preview button opens a full-screen vertical reader. It shows every page in order, each panel as a labelled block in its saved order, with its dialogue lines as readable text. This matches the webtoon format (ADR-0004).
+- Reading order is derived in one tested function (page number order, then panel order). The reader is read-only, so previewing cannot change the project.
+- Limits: no artwork yet, no phone-width frame, no print layout. Those come later.
+
 ## Decisions requiring owner input before commitment
 
 1. What should the project be called? (Working title for now; candidates are in the project log for owner choice.)

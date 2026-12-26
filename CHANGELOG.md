@@ -4,6 +4,8 @@ Changes that matter to the owner are recorded here. This project has not made a 
 
 ## Unreleased
 
+- Added a Reading preview (Preview button): shows every page and panel in reading order with dialogue as text. Read-only; it does not change your project. Closes with the button or Escape (FR-12, ADR-0011).
+- Added a standing rule: the assistant makes routine decisions itself and records them in the decision log (ADR-0010).
 - Added Story notes and Characters screens: add, edit, and delete entries, saved in the browser with the project (replaces the placeholder screens).
 - Established the product charter, project roles, product scope, requirements, provisional technical architecture, data-model direction, research notes, roadmap, quality/security plans, plain-language user guide, and decision log.
 - Built a local storyboard prototype with editable scene descriptions and dialogue lines, page switching, panel selection/reordering, add-page/add-panel controls, and browser-local saving.
