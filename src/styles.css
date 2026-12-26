@@ -270,5 +270,7 @@ h1, h2, h3, p { margin-top: 0; }
 .dialogue-controls { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
 .dialogue-controls select, .dialogue-controls .speaker-input { font-size: 11px; padding: 4px 6px; }
 .speaker-input { flex: 1; min-width: 80px; }
-.inspector select.text-field { width: 100%; margin-bottom: 8px; font-size: 12px; padding: 6px; }
+.inspector .inspector-section > select.text-field { width: 100%; margin-bottom: 8px; font-size: 12px; padding: 6px; }
+.inspector .dialogue-controls select.text-field { width: auto; margin-bottom: 0; }
+.inspector .dialogue-controls .speaker-input { width: auto; margin-bottom: 0; }
 .inspector textarea.text-field { width: 100%; resize: vertical; box-sizing: border-box; }
