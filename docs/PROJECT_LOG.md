@@ -44,3 +44,10 @@
 - Added the Tauri desktop wrapper and real Save to file / Save as / Open file. Checks: `cargo test` 3 of 3; `npm test` 10 of 10; `npm run build` passes; `tauri build --debug` produces an installer (about 2.5 MB NSIS, 4.3 MB MSI); the app starts and stays running.
 - Not verified: the native Save and Open dialogs were not clicked through by automation. The owner should test them (see docs/TEST_PLAN.md).
 - Not built: code signing, macOS/Linux builds, a release installer.
+
+## Owner test of desktop file saving (2026-12-26)
+
+- The owner walked through the "Desktop file saving" steps in the running desktop app and reported all tests completed.
+- Save as, Save to file with backup, Open file, and Cancel behaved as expected. For the wrong-file step, the Open window only showed `.json` files, so no other file type could be chosen; wrong `.json` content is still rejected (automated test).
+- First owner-confirmed desktop workflow. Not yet built: autosave to files, export, code signing, macOS/Linux builds. Publishing to GitHub still needs owner approval.
+

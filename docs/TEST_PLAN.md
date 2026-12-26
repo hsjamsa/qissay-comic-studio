@@ -49,3 +49,7 @@ Run `npm run desktop:dev` (developer) or install the Qissay installer.
 5. Cancel the Save and Open windows. Expect no change and no error.
 
 Automated: `cargo test` in `src-tauri/` covers path rules, backup, and size/folder guards.
+
+### Owner walkthrough result (owner report, 2026-12-26)
+
+Steps 1, 2, 3, and 5 passed in the owner's words ("all tests completed"). Step 4: the Open window listed only `.json` project files, so other file types could not be selected. This is the intended filter working; rejection of a wrong `.json` remains covered by the `parseProject` automated test.
