@@ -25,3 +25,8 @@
 ## External research links
 
 Research sources and exact references are listed in [RESEARCH_NOTES.md](RESEARCH_NOTES.md).
+## Bundled font: Noto Nastaliq Urdu
+
+- Package: `@fontsource/noto-nastaliq-urdu` 6.0.0 (exact version, npm). Font: Noto Nastaliq Urdu by Google, self-hosted via Fontsource.
+- Licence: SIL Open Font Licence 1.1 (`node_modules/@fontsource/noto-nastaliq-urdu/LICENSE`). Permits bundling and redistribution; the font may not be sold on its own. Keep the licence file with any distributed build.
+- Only the Arabic-script subset file is loaded (`arabic-400.css`).

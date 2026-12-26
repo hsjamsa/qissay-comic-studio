@@ -85,3 +85,10 @@ Automated: `npm test` covers the history (`src/history.test.mjs`): merging, the 
 Automated: `npm test` covers duplicate, delete and move for panels and pages, dialogue line delete, panel and page limits, and last-page protection (42/42 passed).
 
 Owner walkthrough, not yet done: add/duplicate/delete a panel and page; rename a page title; change a dialogue speaker and line type; delete a dialogue line; change tone and shape; edit the artist's note; undo each action with Ctrl+Z.
+
+## Urdu support (owner walkthrough, pending)
+
+1. Open Qissay. In the project title, type `میری کہانی`. Expected: Urdu appears right-aligned, correctly joined, in the Nastaliq style.
+2. Open a panel. In the speaker box, type an Urdu name. In the dialogue box, type an Urdu line with a comma and a full stop. Expected: the line on the panel reads right-to-left, and punctuation sits at the correct end.
+3. Type English in the same box. Expected: English stays left-to-right.
+4. Close and reopen the project. Expected: all Urdu text is still there, unchanged.

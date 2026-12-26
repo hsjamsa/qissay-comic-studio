@@ -156,3 +156,12 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Deleting a story note or character is undone with Undo instead of a "Are you sure?" question, so one undo replaces the confirmation.
 - Why: the owner is not technical; undo is safer than confirmation prompts and was the owner's second priority. Snapshots are copies, so a later edit cannot change an earlier step. Persisting history to disk was rejected for now (more file data, more privacy surface).
 - Tests: `src/history.test.mjs` (17 checks). Manual walkthrough in `docs/TEST_PLAN.md`.
+
+## ADR-0016: Urdu (right-to-left) support
+
+- Status: provisional (decided by the assistant under the standing rule; owner to test).
+- Decision: every text box, panel caption and balloon detects its own direction automatically (`dir="auto"`), so Urdu lines right-align and English lines stay left-to-right. Urdu glyphs use the bundled **Noto Nastaliq Urdu** font (SIL Open Font Licence 1.1, free, no network); Latin text keeps its existing font.
+- Why: the owner will create Urdu comics. Automatic direction avoids a setting the owner must find. Bundling the font keeps the app offline and free, in line with the desktop-first, no-cloud requirement.
+- Font stack order matters: the Urdu font must come first, because Arial and Segoe UI also contain Arabic-script letters and would otherwise be used instead.
+- Limits: panel order stays top-to-bottom (vertical scroll), not right-to-left page turning. Page numbers, labels and menus stay in English. Urdu numerals are not converted.
+- Tests: `src/urdu.test.mjs` (Urdu title, page title, speaker and dialogue survive save and load). Visual check of the font in a preview page. Owner test still needed.

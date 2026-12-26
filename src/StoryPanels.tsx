@@ -28,9 +28,9 @@ export function StoryNotesPanel({ notes, onChange }: StoryProps) {
       {notes.map((note) => (
         <article className="record-card" key={note.id} aria-label={note.title || "Untitled note"}>
           <label className="field-title" htmlFor={`note-title-${note.id}`}>Title</label>
-          <input id={`note-title-${note.id}`} className="text-field" value={note.title} onChange={(event) => update(note.id, { title: event.target.value })} />
+          <input dir="auto" id={`note-title-${note.id}`} className="text-field" value={note.title} onChange={(event) => update(note.id, { title: event.target.value })} />
           <label className="field-title" htmlFor={`note-body-${note.id}`}>Note</label>
-          <textarea id={`note-body-${note.id}`} className="text-field" rows={3} value={note.body} onChange={(event) => update(note.id, { body: event.target.value })} />
+          <textarea dir="auto" id={`note-body-${note.id}`} className="text-field" rows={3} value={note.body} onChange={(event) => update(note.id, { body: event.target.value })} />
           <div className="record-actions"><button className="quiet-button" type="button" onClick={() => remove(note.id)}>Delete note</button></div>
         </article>
       ))}
@@ -62,9 +62,9 @@ export function CharactersPanel({ characters, onChange }: CharacterProps) {
       {characters.map((character) => (
         <article className="record-card" key={character.id} aria-label={character.name || "Unnamed character"}>
           <label className="field-title" htmlFor={`char-name-${character.id}`}>Name</label>
-          <input id={`char-name-${character.id}`} className="text-field" value={character.name} onChange={(event) => update(character.id, { name: event.target.value })} />
+          <input dir="auto" id={`char-name-${character.id}`} className="text-field" value={character.name} onChange={(event) => update(character.id, { name: event.target.value })} />
           <label className="field-title" htmlFor={`char-desc-${character.id}`}>Notes on look, voice, and role</label>
-          <textarea id={`char-desc-${character.id}`} className="text-field" rows={3} value={character.description} onChange={(event) => update(character.id, { description: event.target.value })} />
+          <textarea dir="auto" id={`char-desc-${character.id}`} className="text-field" rows={3} value={character.description} onChange={(event) => update(character.id, { description: event.target.value })} />
           <div className="record-actions"><button className="quiet-button" type="button" onClick={() => remove(character.id)}>Delete character</button></div>
         </article>
       ))}

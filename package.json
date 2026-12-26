@@ -10,12 +10,13 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/comicOperations.test.mjs src/autosave.test.mjs src/history.test.mjs",
+    "test": "node --experimental-strip-types --test src/comicOperations.test.mjs src/autosave.test.mjs src/history.test.mjs src/urdu.test.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build"
   },
   "dependencies": {
+    "@fontsource/noto-nastaliq-urdu": "6.0.0",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "react": "^19.2.0",

@@ -4,6 +4,7 @@ Changes that matter to the owner are recorded here. This project has not made a 
 
 ## Unreleased
 
+- Added Urdu (right-to-left) support: text boxes and balloons detect direction automatically, with the bundled Noto Nastaliq Urdu font (OFL-1.1).
 - Added comic tools: duplicate, delete, and move panels and pages (page move/duplicate/delete row above the page; panel duplicate/delete in the inspector); page titles are editable; dialogue lines can be renamed, changed between speech/caption/sound effect, and deleted; panels have tone and shape pickers; the artist's note is now an inline box. Limits: 500 pages per project, 100 panels per page. The last page cannot be deleted. Everything can be undone with Ctrl+Z.
 
 - Added Undo and Redo (Undo/Redo buttons, Ctrl+Z, Ctrl+Y). Up to 100 steps per session; typing in one field merges into one step. Deleting a story note or character can be undone instead of asking first (ADR-0015).
