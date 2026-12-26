@@ -13,16 +13,18 @@ It is meant to help you keep a comic's idea, characters, script, page plan, artw
 - Lets you add dialogue lines, panels, and pages, and switch pages using the page tabs.
 - Lets you move panel selection with the left and right arrow keys when focus is not inside a text or form field.
 - Attempts to save project text in the current browser on this device and shows a save state.
+- Desktop app only: **Save as…** and **Open file** work with real project files on your computer. After the first save or open, edits save automatically to that same file, and each save keeps the previous version as a `.bak` backup.
+- Closing the desktop app asks first if the project was never saved to a file, and saves any waiting changes before closing.
 - Shows the first dialogue line as a sample balloon in the storyboard; all dialogue lines remain editable in the panel details.
 - Uses original placeholder scene illustrations; they are not uploaded images and cannot be changed yet.
 
 ## What it does not do yet
 
-It is not a finished comic-making product. It does not yet offer project backup/export, multiple story/character editors, image import, reliable autosave/recovery, full-page reader preview, collaboration, professional lettering, print-ready files, AI art, or cloud backup. Please do not rely on it to preserve valuable work.
+It is not a finished comic-making product. It does not yet offer project backup/export, undo, multiple story/character editors, image import, full version history, collaboration, professional lettering, print-ready files, AI art, or cloud backup. Please do not rely on it as your only copy of valuable work yet.
 
 ## Where work is kept
 
-The prototype tries to save project data in this browser on this device. Clearing browser data, changing browsers, or losing the device can remove it. Browser-local saving is **not a backup**. A save error means the latest edit may not have been stored; copy important text somewhere safe before closing. A portable export/recovery feature is planned but is not ready yet.
+In the desktop app, work is kept in a project file in a folder you choose. After you save or open a file once, later edits save to it automatically; the previous version is kept as a `.bak` backup next to it. The browser version keeps a draft in the browser only, which is **not a backup** and can be lost by clearing browser data or changing computers. A save error means the latest edit may not have been stored; copy important text somewhere safe before closing.
 
 ## How to try the prototype
 
@@ -32,8 +34,8 @@ The prototype tries to save project data in this browser on this device. Clearin
 4. Try “Move earlier” or “Move later” and check that the text stays with the same panel.
 5. Use the left/right arrow keys to move panel focus when not typing in a form field.
 6. Add a panel or page, then use page tabs to switch between pages.
-7. Try the Story and Characters buttons to see which sections are prototypes and which are still being shaped.
-8. Click “About local saving” and tell us if the explanation makes sense.
+7. Use the Story and Characters buttons to add notes and characters.
+8. In the desktop app, click **Save as…**, pick a folder, then edit something and watch the top-right label change from **Not saved to a file yet** to **Saving…** and then **Saved to** your file name. Close and reopen the app, use **Open file**, and check your edit is there.
 
 You do not need to read code or install development tools to review a built preview. Tell us what was confusing, what felt useful, and what you expected to happen. Please use fictional test details until reliable backup is implemented.
 

@@ -4,6 +4,7 @@ Changes that matter to the owner are recorded here. This project has not made a 
 
 ## Unreleased
 
+- Added autosave to the project file (desktop app): after the first Save as or Open file, edits save automatically after a short pause, keeping the `.bak` backup. Closing saves waiting changes first, and asks before closing if the project was never saved to a file. The top bar shows Not saved to a file yet / Saving… / Saved to file name / Could not save.
 - Added a desktop app wrapper (Tauri, Windows first; ADR-0012). Run `npm run desktop:dev` to try it, or `npm run desktop:build` for an installer.
 - Added Save to file, Save as, and Open file (desktop app only). Project files are .json files in a folder you choose. Saving keeps the previous version as a .bak backup. Files that are not Qissay projects are rejected without changes.
 - Added a Reading preview (Preview button): shows every page and panel in reading order with dialogue as text. Read-only; it does not change your project. Closes with the button or Escape (FR-12, ADR-0011).

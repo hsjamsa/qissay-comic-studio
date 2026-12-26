@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { Autosave } from "./autosave";
+import type { AutosaveStatus } from "./autosave";
 import { initialProject } from "./initialProject";
 import { adjacentPanelId, movePanelOnPage, readingOrder } from "./comicOperations";
 import { loadProject, saveProject } from "./storage";
@@ -20,38 +23,67 @@ function App() {
   const [activePageId, setActivePageId] = useState(project.pages[0]?.id ?? "");
   const [activePanelId, setActivePanelId] = useState(project.pages[0]?.panels[0]?.id ?? "");
   const [activeSection, setActiveSection] = useState<Section>("Pages");
-  const [saveState, setSaveState] = useState<"saved" | "error">(initialLoad.error ? "error" : "saved");
-  const [saveMessage, setSaveMessage] = useState(initialLoad.error ?? "");
+  const [saveStatus, setSaveStatus] = useState<{ status: AutosaveStatus; message: string }>({ status: "off", message: "" });
   const [notice, setNotice] = useState(initialLoad.error ?? "");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [filePath, setFilePath] = useState<string | null>(null);
   const desktop = isDesktopApp();
+  const autosaveRef = useRef<Autosave<ComicProject> | null>(null);
+  if (!autosaveRef.current) {
+    autosaveRef.current = new Autosave<ComicProject>({
+      write: async (snapshot, path) => {
+        const result = await writeProjectToPath(path, snapshot);
+        return result.ok ? { ok: true } : { ok: false, message: result.message };
+      },
+      onStatus: (status, message) => setSaveStatus({ status, message }),
+    });
+  }
+  const autosave = autosaveRef.current;
+  const projectRef = useRef(project);
+  projectRef.current = project;
+  const notifiedProjectRef = useRef(project);
 
   async function saveToFile(askForLocation: boolean) {
-    const path = askForLocation || !filePath ? await chooseSaveLocation(project.title) : filePath;
-    if (!path) return;
-    const result = await writeProjectToPath(path, project);
+    let path = autosave.targetPath;
+    if (askForLocation || !path) {
+      path = await chooseSaveLocation(projectRef.current.title);
+      if (!path) return;
+    }
+    const pending = autosave.saveTo(path, projectRef.current);
+    setFilePath(path);
+    const result = await pending;
     if (result.ok) {
-      setFilePath(result.value);
-      setNotice(`Saved to ${fileName(result.value)}. The previous version is kept as a .bak backup next to it.`);
+      setNotice(`Saved to ${fileName(path)}. The previous version is kept as a .bak backup next to it.`);
     } else {
       setNotice(result.message);
     }
   }
 
   async function openFromFile() {
-    if (!window.confirm("Open a project file? The project on screen will be replaced. Use Save to file first if you want to keep it.")) return;
+    if (autosave.hasTarget()) {
+      if (autosave.hasUnsavedChanges()) {
+        if (!window.confirm("Open another project file? Your latest changes to the current file will be saved first.")) return;
+        const flushed = await autosave.flush();
+        if (!flushed.ok) {
+          setNotice(`Could not save the current project, so nothing was opened. ${flushed.message}`);
+          return;
+        }
+      }
+    } else if (!window.confirm("Open a project file? The project on screen will be replaced. Use Save to file first if you want to keep it.")) {
+      return;
+    }
     const result = await openProjectFile();
     if (!result) return;
     if (!result.ok) {
       setNotice(result.message);
       return;
     }
+    autosave.loadSaved(result.value.path, result.value.project);
     setProject(result.value.project);
     setActivePageId(result.value.project.pages[0]?.id ?? "");
     setActivePanelId(result.value.project.pages[0]?.panels[0]?.id ?? "");
     setFilePath(result.value.path);
-    setNotice(`Opened ${fileName(result.value.path)}.`);
+    setNotice(`Opened ${fileName(result.value.path)}. Changes now save automatically to this file.`);
   }
 
   useEffect(() => {
@@ -66,17 +98,57 @@ function App() {
   const panelCount = useMemo(() => project.pages.reduce((total, page) => total + page.panels.length, 0), [project.pages]);
 
   useEffect(() => {
+    if (notifiedProjectRef.current === project) return;
+    notifiedProjectRef.current = project;
+    autosave.notify(project);
+  }, [autosave, project]);
+
+  useEffect(() => {
     if (initialLoad.error) return;
     const result = saveProject(project);
-    if (result.ok) {
-      setSaveState("saved");
-      setSaveMessage("");
-    } else {
-      setSaveState("error");
-      setSaveMessage(result.message);
-      setNotice(result.message);
-    }
+    if (!result.ok) setNotice(result.message);
   }, [project, initialLoad.error]);
+
+  useEffect(() => {
+    if (!desktop) {
+      function handleBeforeUnload(event: BeforeUnloadEvent) {
+        if (!autosave.hasUnsavedChanges()) return;
+        event.preventDefault();
+        event.returnValue = "";
+      }
+      window.addEventListener("beforeunload", handleBeforeUnload);
+      return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+    }
+    let cancelled = false;
+    let unlisten: (() => void) | undefined;
+    const appWindow = getCurrentWindow();
+    void appWindow.onCloseRequested(async (event) => {
+      autosave.notify(projectRef.current);
+      if (!autosave.hasTarget()) {
+        if (!window.confirm("Close Qissay? This project has not been saved to a file yet. Choose Cancel to go back and use Save to file.")) {
+          event.preventDefault();
+        }
+        return;
+      }
+      if (!autosave.hasUnsavedChanges()) return;
+      event.preventDefault();
+      const result = await autosave.flush();
+      if (result.ok) {
+        await appWindow.destroy();
+      } else {
+        setNotice(`Qissay could not save your latest changes, so the window is still open. ${result.message}`);
+      }
+    }).then((stop) => {
+      if (cancelled) stop();
+      else unlisten = stop;
+    }).catch(() => {
+      // If the window API cannot be reached, closing behaves as before.
+    });
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
+  }, [autosave, desktop]);
 
   useEffect(() => {
     if (!activePage) return;
@@ -188,6 +260,23 @@ function App() {
     return () => window.removeEventListener("keydown", handlePanelNavigation);
   }, [activePage, activePanel?.id, activeSection]);
 
+  const statusLabel = saveStatus.status === "off"
+    ? (desktop ? "Not saved to a file yet" : "Browser draft only")
+    : saveStatus.status === "saving"
+      ? "Saving…"
+      : saveStatus.status === "saved"
+        ? (filePath ? `Saved to ${fileName(filePath)}` : "Saved to file")
+        : "Could not save";
+  const statusDetail = saveStatus.status === "error"
+    ? saveStatus.message || "The project file could not be saved."
+    : saveStatus.status === "off"
+      ? (desktop ? "Not saved to a file yet. Use Save to file to choose where this project is stored on your computer." : "This browser demo keeps a draft in this browser only. Saving to a project file is available in the desktop app.")
+      : saveStatus.status === "saving"
+        ? "Writing your latest changes to the project file."
+        : filePath
+          ? `Autosaves to ${filePath}`
+          : "Saved to the project file.";
+
   return (
     <div className="app-shell">
       <aside className="rail" aria-label="Main navigation">
@@ -219,14 +308,14 @@ function App() {
             <span className="project-menu" aria-hidden="true">⌄</span>
           </div>
           <div className="topbar-right">
-            <span className={`save-status ${saveState === "error" ? "save-error" : ""}`} role="status" title={saveMessage || undefined} aria-label={saveState === "error" ? saveMessage : "Saved on this device"}>
+            <span className={`save-status ${saveStatus.status === "error" ? "save-error" : saveStatus.status === "saving" ? "save-saving" : saveStatus.status === "off" ? "save-off" : ""}`} role="status" title={statusDetail} aria-label={`${statusLabel}. ${statusDetail}`}>
               <span className="save-dot" aria-hidden="true" />
-              {saveState === "saved" ? "Saved on this device" : "Could not save"}
+              {statusLabel}
             </span>
             <button className="avatar avatar-small" type="button" title="Local-only project">L</button>
           </div>
         </header>
-        {initialLoad.error && <div className="load-warning" role="alert">The browser's saved project could not be opened, so it has been left untouched. Edits in this session cannot be saved. Please copy anything important before closing this page.</div>}
+        {initialLoad.error && <div className="load-warning" role="alert">The browser's saved draft could not be opened, so it has been left untouched. Saving to a project file still works.{desktop ? "" : " Copy anything important before closing this page."}</div>}
 
         <div className="workspace-body">
           <section className="page-area" aria-labelledby="page-heading">
@@ -325,11 +414,11 @@ function App() {
             ) : (
               <div className="no-selection"><span>▤</span><h3>No panel selected</h3><p>Add a panel or choose one on the page to edit its story beat and dialogue.</p><button className="primary-button" type="button" onClick={addPanel}>＋ Add panel</button></div>
             )}
-            <div className="inspector-bottom"><span className="privacy-icon">◈</span><span><b>Your story stays yours.</b><br />This prototype stores work in this browser only.</span></div>
+            <div className="inspector-bottom"><span className="privacy-icon">◈</span><span><b>Your story stays yours.</b><br />{desktop ? "Autosaves to your project file on this computer after your first save." : "Browser demo: this draft is kept in this browser only."}</span></div>
           </aside>
         </div>
 
-        <footer className="app-footer"><div><span className="footer-logo">P.</span><span>QISSAY</span><span className="footer-separator">·</span><span>DEVELOPMENT DRAFT</span></div><div><span className="footer-live-dot" />Your work is stored on this device <span className="footer-separator">·</span><button type="button" onClick={() => setNotice("A browser save is not a backup. Export and recovery tools are planned before this prototype should be trusted with valuable work.")}>About local saving</button></div></footer>
+        <footer className="app-footer"><div><span className="footer-logo">P.</span><span>QISSAY</span><span className="footer-separator">·</span><span>DEVELOPMENT DRAFT</span></div><div><span className="footer-live-dot" />{desktop ? "Autosaves to your project file once you save or open one" : "Browser demo: draft kept in this browser only"}</div></footer>
       </main>
       {previewOpen && (
         <div className="reader-overlay" role="dialog" aria-modal="true" aria-labelledby="reader-heading" onKeyDown={(event) => { if (event.key === "Escape") setPreviewOpen(false); }}>
@@ -359,5 +448,5 @@ function App() {
 export default App;
 
 function fileName(path: string): string {
-  return path.split(/[\/]/).pop() ?? path;
+  return path.split(/[\\/]/).pop() || path;
 }

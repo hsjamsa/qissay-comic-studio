@@ -64,10 +64,11 @@ Keep comic concepts independent of React components so a future desktop wrapper 
 ## Desktop app (ADR-0012)
 
 - Tauri 2 wraps the same React app. Rust code is in `src-tauri/` and has three responsibilities: read and write project files the user picked, reject unsafe paths, and keep a `.bak` copy before overwriting.
-- The frontend asks for file locations only through the native Save/Open dialogs (`src/desktopFiles.ts`). The Tauri permissions list is limited to those two dialogs.
+- The frontend asks for file locations only through the native Save/Open dialogs (`src/desktopFiles.ts`). The Tauri permissions list is limited to those two dialogs plus `core:window:allow-destroy` (used only after a successful save-before-close).
 - Developer setup (Windows): Rust (`rustup`), Microsoft C++ Build Tools with the "Desktop development with C++" workload, and WebView2 (already on Windows 10/11). End users need none of these; the installer handles WebView2.
-- Checks: `cargo test` in `src-tauri/` (3 Rust tests: path rules, save/backup round trip, size and folder guards); `npm test` (10 checks).
-- Not yet: code signing (Windows will show an "unknown publisher" warning), macOS and Linux builds, autosave to files, export of images or PDF.
+- Checks: `cargo test` in `src-tauri/` (3 Rust tests: path rules, save/backup round trip, size and folder guards); `npm test` (22 checks).
+- Autosave (`src/autosave.ts`): after the first Save as or Open file, edits are written to the same file through the same write command after an 800 ms debounce. Writes are serialized and coalesced; closing flushes pending changes. The browser `localStorage` draft is secondary only.
+- Not yet: code signing (Windows will show an "unknown publisher" warning), macOS and Linux builds, export of images or PDF.
 
 ## Deployment path
 

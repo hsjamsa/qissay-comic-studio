@@ -97,6 +97,15 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Reading order is derived in one tested function (page number order, then panel order). The reader is read-only, so previewing cannot change the project.
 - Limits: no artwork yet, no phone-width frame, no print layout. Those come later.
 
+## ADR-0014 — Autosave after the first file save or open
+
+- Owner-specified priority order (direct): autosave to the project file first, then undo, then the remaining comic-making tools, then publishing to GitHub.
+- Decision (routine product/technical choice under ADR-0010): once a project has been saved with **Save as…** or opened with **Open file**, later edits save automatically to that same file after a short pause (800 ms). Before any file is chosen, the status reads "Not saved to a file yet" and nothing is written to disk. Opening a different file waits for any unsaved change to finish saving first.
+- The same safe write path is used as manual saving, so every autosave keeps the previous version as a `.bak` backup next to the project file. Writes run one at a time so an older version can never overwrite a newer one. Manual **Save to file** and **Save as…** still write immediately.
+- Closing the window: if a file is chosen and changes are still waiting to be written, the app tries to save first and keeps the window open with a clear message if that fails. If no file has ever been chosen, the app asks for confirmation before closing so work is not lost silently. The browser demo cannot save to files and keeps a draft in the browser only (it warns before leaving the page if a file is attached and unsaved).
+- The browser `localStorage` draft stays as a secondary convenience copy only; the project file is the real save on desktop. No project schema change.
+- Limit: there is no version history beyond the single `.bak` backup, and no recovery screen yet. Undo/redo is the next separate step.
+
 ## Decisions requiring owner input before commitment
 
 1. What should the project be called? (Working title for now; candidates are in the project log for owner choice.)
@@ -110,7 +119,7 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 ## Later technical decisions
 
 - Stable local project package and embedded asset strategy.
-- Undo/history depth, autosave behavior, and recovery mechanism.
+- Recovery mechanism beyond the single `.bak` backup; autosave behavior is settled in ADR-0014.
 - Rich script editor versus structured form; test comprehension with the owner.
 - Print/bleed/trim/safe-area and color-profile requirements.
 - Asset licensing and bundled font policy.

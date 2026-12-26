@@ -51,3 +51,13 @@
 - Save as, Save to file with backup, Open file, and Cancel behaved as expected. For the wrong-file step, the Open window only showed `.json` files, so no other file type could be chosen; wrong `.json` content is still rejected (automated test).
 - First owner-confirmed desktop workflow. Not yet built: autosave to files, export, code signing, macOS/Linux builds. Publishing to GitHub still needs owner approval.
 
+## Autosave to the project file (first item in the owner's order)
+
+- Added `src/autosave.ts` and wired it into the app: after the first **Save as…** or **Open file**, edits save automatically to that project file after an 800 ms pause; manual Save / Save as still write immediately (ADR-0014).
+- Writes are serialized, coalesced, and keep the existing `.bak` backup on every write. Switching files ignores any stale write still in flight. A failed write leaves the changes marked unsaved so the next edit, Save, or close retries.
+- Top bar and footer now show honest states: "Not saved to a file yet", "Saving…", "Saved to filename", or "Could not save". The browser demo says it is a browser draft only.
+- Closing: with a file attached and unsaved changes, the app tries to save first, keeps the window open on failure, and otherwise closes. With no file attached, it asks for confirmation before closing. Added the `core:window:allow-destroy` permission needed after a successful save-on-close.
+- Tests: `npm test` 22 of 22 (12 new autosave checks covering debounce, coalescing, serialized writes, Clean baseline on open, forced Save as, stale-write protection, failure status, flush and retry); `npm run build` and `npm run typecheck` pass; `cargo test` 3 of 3 pass; `tauri build --debug` produced fresh NSIS and MSI debug bundles.
+- Desktop check: launched the rebuilt app and confirmed the process is running and responding with the Qissay window. The desktop session was locked, so the native close confirmation and save-on-close path could not be clicked through by the assistant; they are listed for the owner walkthrough in `docs/TEST_PLAN.md`.
+- Not built yet: undo/redo (next), more comic tools, export, release signing.
+

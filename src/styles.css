@@ -50,6 +50,8 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .save-dot, .footer-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #789078; }
 .save-error { color: #963d30; }
 .save-error .save-dot { background: #bb4738; }
+.save-saving .save-dot { background: #c99a4a; }
+.save-off .save-dot { background: #b9b8b0; }
 .load-warning { flex: 0 0 auto; border-bottom: 1px solid #e3b8ad; background: #fff0eb; color: #73382e; padding: 9px 24px; font-size: 11px; line-height: 1.5; }
 
 .workspace-body { flex: 1; display: grid; grid-template-columns: minmax(560px, 1fr) 332px; min-height: 0; overflow: hidden; }

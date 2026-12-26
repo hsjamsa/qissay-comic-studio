@@ -53,3 +53,16 @@ Automated: `cargo test` in `src-tauri/` covers path rules, backup, and size/fold
 ### Owner walkthrough result (owner report, 2026-12-26)
 
 Steps 1, 2, 3, and 5 passed in the owner's words ("all tests completed"). Step 4: the Open window listed only `.json` project files, so other file types could not be selected. This is the intended filter working; rejection of a wrong `.json` remains covered by the `parseProject` automated test.
+
+## Autosave to the project file (owner walkthrough)
+
+Use the desktop app.
+
+1. On a fresh app, look at the top-right save label: expect **Not saved to a file yet**. Close the window: expect a question asking whether to close, because the project is not in a file. Choose Cancel.
+2. Click **Save as…**, choose a folder, and save. Expect the label to read **Saved to** and the file name.
+3. Edit a scene description. Wait a second or two. Expect **Saving…** then **Saved to** and the file name. Open the same file with **Open file**: expect the edit to be there, and a `.bak` file to sit next to it.
+4. Change a dialogue line and immediately close the window. Expect the window to close without a prompt, and the file to contain the change when reopened.
+5. Reopen the app, open your project file, make an edit, wait for **Saved**, then close. Expect no prompt and no lost edit.
+6. Make an edit and close the window before the save finishes. Expect the window to close and the edit to be in the file.
+
+Automated: `npm test` covers the autosave timing, queued writes, stale-write protection, failures, and save-before-close flush (`src/autosave.test.mjs`).
