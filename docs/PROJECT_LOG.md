@@ -36,3 +36,11 @@
 - Security: text is rendered by React as plain text (no HTML injection). No network calls added.
 - Not built: artwork, phone-width frame, print layout.
 - Standing decision rule recorded (ADR-0010, AGENTS.md).
+
+## Desktop direction and file saving (ADR-0012)
+
+- Owner chose desktop as the main product so files stay on the user's computer. Recorded in ADR-0012.
+- Installed Rust and Microsoft C++ Build Tools on the development machine (free; developer-only).
+- Added the Tauri desktop wrapper and real Save to file / Save as / Open file. Checks: `cargo test` 3 of 3; `npm test` 10 of 10; `npm run build` passes; `tauri build --debug` produces an installer (about 2.5 MB NSIS, 4.3 MB MSI); the app starts and stays running.
+- Not verified: the native Save and Open dialogs were not clicked through by automation. The owner should test them (see docs/TEST_PLAN.md).
+- Not built: code signing, macOS/Linux builds, a release installer.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { adjacentPanelId, movePanelOnPage, readingOrder } from "./comicOperations.ts";
-import { loadProject, saveProject } from "./storage.ts";
+import { loadProject, parseProject, saveProject } from "./storage.ts";
 
 const validStoredProject = {
   schemaVersion: 1,
@@ -102,4 +102,10 @@ test("reading order lists pages by number and panels in saved order", () => {
   assert.deepEqual(steps.map((s) => s.pageNumber), [1, 1, 2]);
   assert.equal(steps[0].dialogue[0].text, "Hi");
   assert.equal(pages[0].number, 2, "source pages must not be reordered");
+});
+
+test("project files are accepted only when they match the project format", () => {
+  assert.equal(parseProject(JSON.stringify(validStoredProject))?.title, "Test project");
+  assert.equal(parseProject(JSON.stringify({ hello: "world" })), null);
+  assert.equal(parseProject("not json at all"), null);
 });

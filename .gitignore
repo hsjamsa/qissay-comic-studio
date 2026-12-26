@@ -17,3 +17,7 @@ test-results/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Desktop build output
+/src-tauri/target/
+/src-tauri/gen/

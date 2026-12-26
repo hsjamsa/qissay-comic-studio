@@ -23,6 +23,7 @@ Roadmap order is provisional. The owner can redirect priorities at each review; 
 
 ## After validation — Portability and art handoff
 
+- Desktop app (ADR-0012): Tauri wrapper; project files saved to a folder the user chooses; safe save/open with backups.
 - Portable project export/import and safe recovery.
 - Attach creator-controlled art/reference assets with clear storage behavior.
 - Add a vertical-scroll (webtoon) reader preview at phone width, then page format and layout presets based on user needs.
@@ -33,7 +34,6 @@ Roadmap order is provisional. The owner can redirect priorities at each review; 
 ## Later candidates — Only after user value is proven
 
 - Lettering refinements, accessibility audit, additional reading directions and screen formats.
-- Desktop package for durable file access/offline use.
 - Team workflow/collaboration.
 - Optional agent/AI assistance with explicit approval, safeguards, and no silent overwrites.
 - Publishing integrations and print-ready output after vendor requirements are verified.

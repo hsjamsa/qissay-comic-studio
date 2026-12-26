@@ -37,3 +37,15 @@ Given a fresh app:
 ## Current environment observation
 
 At initial setup, Node.js and npm are installed. Rust/Cargo were not detected. The provisional web prototype can therefore be tested without installing a desktop toolchain. This is an environment check, not a requirement to adopt Rust.
+
+## Desktop file saving (owner walkthrough)
+
+Run `npm run desktop:dev` (developer) or install the Qissay installer.
+
+1. Click **Save as…**, choose a folder, and save. Expect a `.json` file in that folder and a message naming it.
+2. Edit a panel's dialogue, click **Save to file**. Expect the same file to update and a `.bak` file to appear with the previous version.
+3. Click **Open file**, confirm, and pick the file. Expect the project to load with your last edits.
+4. Pick a non-project `.json` or a `.txt` file in **Open file**. Expect a clear message and no change to the project on screen.
+5. Cancel the Save and Open windows. Expect no change and no error.
+
+Automated: `cargo test` in `src-tauri/` covers path rules, backup, and size/folder guards.

@@ -103,7 +103,7 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 2. Confirm ADR-0005 (writer-led first screen) after owner walkthrough.
 3. Confirm ADR-0004 (vertical-scroll webtoon first) — answered by owner; print output still undecided.
 4. Owner to confirm the MIT license choice (ADR-0006) and the repository name.
-5. Should the finished product remain browser-based, become a desktop app, or support both? Prototype evidence should guide this.
+5. (Answered by owner: desktop; see ADR-0012.)
 6. Should AI-assisted features ever be included? No AI or data provider is planned or authorized yet.
 7. When a project is saved only in the browser, is that acceptable for the prototype, provided we clearly warn that it is not a backup?
 
@@ -115,3 +115,13 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Print/bleed/trim/safe-area and color-profile requirements.
 - Asset licensing and bundled font policy.
 - Hosting, updater, crash reporting, backups, collaboration, and AI—each requires explicit privacy/security/cost review.
+
+## ADR-0012 — Desktop app is the main product; files stay on the user's computer
+
+- Owner statement (direct): desktop is the main goal so all files are saved on the user's computer, not on the web, because hosted storage can be expensive. The owner noted that ArtCraft's model is all desktop apps.
+- Decision: the product is a desktop application. Work is saved as project files in a folder the user chooses. No hosted storage, accounts, or uploads are introduced. The browser build stays only as a developer/test view, not as a place to keep work.
+- Packaging (provisional, researched): Tauri 2 over Electron. Tauri uses the Windows WebView2 engine already present on Windows 10/11 and gives small installers (single-digit MB for a small app) versus 80–200 MB for Electron. Tauri needs Rust plus Microsoft C++ Build Tools on the developer's machine; end users need neither. Windows is the first target; macOS and Linux follow later.
+- Installer note: the default Tauri installer downloads WebView2 if missing (needs internet once). An offline installer option adds about 127 MB; decide at release.
+- Rules that follow: real file save/open must reject path traversal and unsafe names; autosave must not overwrite without a backup copy; tests cover the save/load round trip.
+- Limits: no code-signing certificate yet, so Windows will show an "unknown publisher" warning. Signing costs money and needs owner approval at release.
+- Owner decision needed later: release, publishing, and any code-signing cost.

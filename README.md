@@ -30,7 +30,7 @@ A local storyboard prototype is implemented: it supports page switching, panel s
 
 The prototype uses Node.js, npm, TypeScript, React, and Vite. These technology choices are provisional and are recorded in [ADR-0001](docs/DECISIONS.md). No cloud service or AI provider is configured.
 
-Run `npm install` once, `npm run dev` to start the local app, `npm run build` for a production build, and `npm test` for the focused panel-operation checks. Do not publish or share comic material from this project without checking where it is stored and getting the creator's permission.
+Run `npm install` once, `npm run dev` to start the local app, `npm run build` for a production build, and `npm test` for the focused panel-operation checks. Desktop: `npm run desktop:dev` runs the desktop app; `npm run desktop:build` builds the Windows installer. Desktop builds need Rust and Microsoft C++ Build Tools (see docs/TECHNICAL_ARCHITECTURE.md). Do not publish or share comic material from this project without checking where it is stored and getting the creator's permission.
 
 ## Project stewardship
 

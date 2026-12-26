@@ -34,6 +34,15 @@ export function saveProject(project: ComicProject): SaveResult {
   }
 }
 
+export function parseProject(raw: string): ComicProject | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isComicProject(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 function isComicProject(value: unknown): value is ComicProject {
   if (!isRecord(value)) return false;
   return value.schemaVersion === 1

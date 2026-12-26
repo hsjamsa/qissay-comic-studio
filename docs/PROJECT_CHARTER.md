@@ -60,7 +60,7 @@ Success is measured by task completion and creator confidence, not number of fea
 ## Constraints and assumptions
 
 - One user, local project, no account/cloud dependency for the first prototype.
-- Browser-first to make early review simple; desktop packaging may follow if browser storage and file handling prove limiting.
+- Desktop-first (ADR-0012): work is saved as files on the user's computer, not in hosted storage. The browser build is for development and review only.
 - Imported text and images are private by default.
 - Exact final name, license, platform commitments, target comic formats, and AI policy remain open.
 

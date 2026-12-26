@@ -4,6 +4,8 @@ Changes that matter to the owner are recorded here. This project has not made a 
 
 ## Unreleased
 
+- Added a desktop app wrapper (Tauri, Windows first; ADR-0012). Run `npm run desktop:dev` to try it, or `npm run desktop:build` for an installer.
+- Added Save to file, Save as, and Open file (desktop app only). Project files are .json files in a folder you choose. Saving keeps the previous version as a .bak backup. Files that are not Qissay projects are rejected without changes.
 - Added a Reading preview (Preview button): shows every page and panel in reading order with dialogue as text. Read-only; it does not change your project. Closes with the button or Escape (FR-12, ADR-0011).
 - Added a standing rule: the assistant makes routine decisions itself and records them in the decision log (ADR-0010).
 - Added Story notes and Characters screens: add, edit, and delete entries, saved in the browser with the project (replaces the placeholder screens).

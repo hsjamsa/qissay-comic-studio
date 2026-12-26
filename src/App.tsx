@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import { initialProject } from "./initialProject";
 import { adjacentPanelId, movePanelOnPage, readingOrder } from "./comicOperations";
 import { loadProject, saveProject } from "./storage";
+import { chooseSaveLocation, isDesktopApp, openProjectFile, writeProjectToPath } from "./desktopFiles";
 import { CharactersPanel, StoryNotesPanel } from "./StoryPanels";
 import type { ComicPage, ComicPanel, ComicProject } from "./types";
 
@@ -23,6 +24,35 @@ function App() {
   const [saveMessage, setSaveMessage] = useState(initialLoad.error ?? "");
   const [notice, setNotice] = useState(initialLoad.error ?? "");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [filePath, setFilePath] = useState<string | null>(null);
+  const desktop = isDesktopApp();
+
+  async function saveToFile(askForLocation: boolean) {
+    const path = askForLocation || !filePath ? await chooseSaveLocation(project.title) : filePath;
+    if (!path) return;
+    const result = await writeProjectToPath(path, project);
+    if (result.ok) {
+      setFilePath(result.value);
+      setNotice(`Saved to ${fileName(result.value)}. The previous version is kept as a .bak backup next to it.`);
+    } else {
+      setNotice(result.message);
+    }
+  }
+
+  async function openFromFile() {
+    if (!window.confirm("Open a project file? The project on screen will be replaced. Use Save to file first if you want to keep it.")) return;
+    const result = await openProjectFile();
+    if (!result) return;
+    if (!result.ok) {
+      setNotice(result.message);
+      return;
+    }
+    setProject(result.value.project);
+    setActivePageId(result.value.project.pages[0]?.id ?? "");
+    setActivePanelId(result.value.project.pages[0]?.panels[0]?.id ?? "");
+    setFilePath(result.value.path);
+    setNotice(`Opened ${fileName(result.value.path)}.`);
+  }
 
   useEffect(() => {
     if (!notice) return;
@@ -206,6 +236,9 @@ function App() {
                 <h1 id="page-heading">{activeSection === "Pages" ? activePage?.title ?? "New page" : activeSection === "Story" ? "Story overview" : "Characters"}</h1>
               </div>
               <div className="page-actions">
+                {desktop && <button className="quiet-button" type="button" onClick={openFromFile}>Open file</button>}
+                {desktop && <button className="quiet-button" type="button" onClick={() => saveToFile(false)}>Save to file</button>}
+                {desktop && <button className="quiet-button" type="button" onClick={() => saveToFile(true)}>Save as…</button>}
                 <button className="quiet-button" type="button" onClick={() => setPreviewOpen(true)}>▷ <span>Preview</span></button>
                 <button className="primary-button" type="button" onClick={addPage}>＋ <span>New page</span></button>
               </div>
@@ -324,3 +357,7 @@ function App() {
 }
 
 export default App;
+
+function fileName(path: string): string {
+  return path.split(/[\/]/).pop() ?? path;
+}
