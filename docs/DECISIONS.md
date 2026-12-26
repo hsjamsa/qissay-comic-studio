@@ -126,7 +126,7 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Limits: no code-signing certificate yet, so Windows will show an "unknown publisher" warning. Signing costs money and needs owner approval at release.
 - Owner decision needed later: release, publishing, and any code-signing cost.
 
-## ADR-0013 — Desktop product plus a free browser try-it page; signing costs researched (recommendation)
+## ADR-0013 — Desktop product plus a free browser try-it page; signing costs researched (owner confirmed)
 
 - Owner question (direct): was desktop-only a good decision, or should Qissay be both web and desktop? Also asked what code signing costs. Product direction is the owner's call, so this is a recommendation pending owner confirmation.
 - Recommendation: keep the desktop app as the product. A full web app would need servers, accounts, and hosted storage for other people's comic drafts — the cost and privacy burden ADR-0012 set out to avoid. The same code already runs in a browser, so a static "try it in the browser" demo page (work stays in that browser only, not a backup) can be offered later at no cost if wanted. Revisit only if collaboration (several people on one comic) becomes a goal.
@@ -137,4 +137,4 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
   - EV certificate: SSL.com $349/year, Sectigo about $411/year; gives immediate SmartScreen reputation. Not needed at this stage.
   - macOS later: Apple Developer Program $99/year covers Developer ID signing and notarization. Linux needs no paid signing.
 - Practical plan: no signing cost now while the app is tested locally. Apply for the free open-source route at first public release; commercial OV (about $130–$400/year plus hardware key) only as fallback and only with owner approval.
-- No action taken on accounts, paid services, or publishing. Owner decision needed: confirm desktop product + optional browser demo, and whether to pursue free signing at first release.
+- Owner confirmed (direct: "yes", 2026-12-23): desktop app is the product, with an optional free browser try-it demo page later. No full web app. Signing route (free open-source route first, paid only with owner approval) is decided at first public release.
