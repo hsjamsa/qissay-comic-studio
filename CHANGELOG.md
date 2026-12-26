@@ -4,6 +4,8 @@ Changes that matter to the owner are recorded here. This project has not made a 
 
 ## Unreleased
 
+- Added comic tools: duplicate, delete, and move panels and pages (page move/duplicate/delete row above the page; panel duplicate/delete in the inspector); page titles are editable; dialogue lines can be renamed, changed between speech/caption/sound effect, and deleted; panels have tone and shape pickers; the artist's note is now an inline box. Limits: 500 pages per project, 100 panels per page. The last page cannot be deleted. Everything can be undone with Ctrl+Z.
+
 - Added Undo and Redo (Undo/Redo buttons, Ctrl+Z, Ctrl+Y). Up to 100 steps per session; typing in one field merges into one step. Deleting a story note or character can be undone instead of asking first (ADR-0015).
 - Added autosave to the project file (desktop app): after the first Save as or Open file, edits save automatically after a short pause, keeping the `.bak` backup. Closing saves waiting changes first, and asks before closing if the project was never saved to a file. The top bar shows Not saved to a file yet / Saving… / Saved to file name / Could not save.
 - Added a desktop app wrapper (Tauri, Windows first; ADR-0012). Run `npm run desktop:dev` to try it, or `npm run desktop:build` for an installer.

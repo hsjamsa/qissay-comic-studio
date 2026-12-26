@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { adjacentPanelId, movePanelOnPage, readingOrder } from "./comicOperations.ts";
+import { adjacentPanelId, deleteDialogueLine, deletePageFromProject, deletePanelFromPage, duplicatePageInProject, duplicatePanelOnPage, movePageInProject, movePanelOnPage, readingOrder, MAX_PANELS_PER_PAGE } from "./comicOperations.ts";
 import { loadProject, parseProject, saveProject } from "./storage.ts";
 
 const validStoredProject = {
@@ -108,4 +108,59 @@ test("project files are accepted only when they match the project format", () =>
   assert.equal(parseProject(JSON.stringify(validStoredProject))?.title, "Test project");
   assert.equal(parseProject(JSON.stringify({ hello: "world" })), null);
   assert.equal(parseProject("not json at all"), null);
+});
+
+let counter = 0;
+const newId = (prefix) => `${prefix}-new-${++counter}`;
+
+test("duplicating a panel inserts a copy after it with new ids and relabels", () => {
+  const result = duplicatePanelOnPage(page, "a", newId);
+  assert.equal(result.panels.length, 4);
+  assert.equal(result.panels[1].beat, "First beat");
+  assert.notEqual(result.panels[1].id, "a");
+  assert.notEqual(result.panels[1].dialogue[0].id, "line-a");
+  assert.deepEqual(result.panels.map((panel) => panel.label), ["01", "02", "03", "04"]);
+});
+
+test("deleting a panel removes it and relabels the rest", () => {
+  const result = deletePanelFromPage(page, "b");
+  assert.deepEqual(result.panels.map((panel) => panel.id), ["a", "c"]);
+  assert.deepEqual(result.panels.map((panel) => panel.label), ["01", "02"]);
+});
+
+test("panel duplicate is refused at the panel cap", () => {
+  const full = { ...page, panels: Array.from({ length: MAX_PANELS_PER_PAGE }, (_, i) => ({ ...page.panels[0], id: `p${i}` })) };
+  assert.equal(duplicatePanelOnPage(full, "p0", newId), full);
+});
+
+test("deleting a dialogue line removes only that line", () => {
+  const result = deleteDialogueLine(page.panels[0], "line-a");
+  assert.deepEqual(result.dialogue, []);
+});
+
+const pages = [
+  { id: "p1", number: 1, title: "One", panels: [] },
+  { id: "p2", number: 2, title: "Two", panels: page.panels },
+];
+
+test("moving a page swaps order and renumbers", () => {
+  const result = movePageInProject(pages, "p2", -1);
+  assert.deepEqual(result.map((p) => p.id), ["p2", "p1"]);
+  assert.deepEqual(result.map((p) => p.number), [1, 2]);
+});
+
+test("duplicating a page copies its panels with new ids", () => {
+  const result = duplicatePageInProject(pages, "p2", newId);
+  assert.equal(result.length, 3);
+  assert.equal(result[2].title, "Two (copy)");
+  assert.equal(result[2].panels.length, 3);
+  assert.notEqual(result[2].panels[0].id, "a");
+  assert.deepEqual(result.map((p) => p.number), [1, 2, 3]);
+});
+
+test("deleting a page renumbers, and the last page cannot be deleted", () => {
+  const result = deletePageFromProject(pages, "p1");
+  assert.deepEqual(result.map((p) => p.id), ["p2"]);
+  assert.equal(result[0].number, 1);
+  assert.equal(deletePageFromProject([pages[0]], "p1").length, 1);
 });

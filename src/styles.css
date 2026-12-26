@@ -260,3 +260,15 @@ h1, h2, h3, p { margin-top: 0; }
 .reader-caption { font-style: italic; }
 .reader-sfx { font-weight: 700; text-transform: uppercase; }
 .reader-overlay button:focus-visible { outline: 2px solid #607866; outline-offset: 2px; }
+
+/* Comic tools: page actions, dialogue controls, inline editors */
+.page-actions button { border: 1px solid #e3e1da; border-radius: 5px; background: #fffefa; color: #585c54; padding: 6px 9px; font-size: 10px; cursor: pointer; }
+.page-actions button:hover:not(:disabled) { border-color: #a5b2a6; background: #f5f6f1; }
+.page-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page-title-input { width: 100%; border: 0; border-bottom: 1px dashed transparent; background: transparent; font: inherit; color: inherit; padding: 0 0 2px; }
+.page-title-input:hover, .page-title-input:focus { border-bottom-color: #a5b2a6; outline: none; }
+.dialogue-controls { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+.dialogue-controls select, .dialogue-controls .speaker-input { font-size: 11px; padding: 4px 6px; }
+.speaker-input { flex: 1; min-width: 80px; }
+.inspector select.text-field { width: 100%; margin-bottom: 8px; font-size: 12px; padding: 6px; }
+.inspector textarea.text-field { width: 100%; resize: vertical; box-sizing: border-box; }

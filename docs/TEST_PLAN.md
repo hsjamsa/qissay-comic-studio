@@ -79,3 +79,9 @@ Use the desktop app or the browser version.
 6. Open a different project file: expect Undo to be greyed out again.
 
 Automated: `npm test` covers the history (`src/history.test.mjs`): merging, the 100-step limit, copies, and redo clearing.
+
+## Comic tools (owner walkthrough, pending)
+
+Automated: `npm test` covers duplicate, delete and move for panels and pages, dialogue line delete, panel and page limits, and last-page protection (42/42 passed).
+
+Owner walkthrough, not yet done: add/duplicate/delete a panel and page; rename a page title; change a dialogue speaker and line type; delete a dialogue line; change tone and shape; edit the artist's note; undo each action with Ctrl+Z.

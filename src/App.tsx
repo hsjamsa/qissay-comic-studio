@@ -5,11 +5,11 @@ import { Autosave } from "./autosave";
 import type { AutosaveStatus } from "./autosave";
 import { History } from "./history";
 import { initialProject } from "./initialProject";
-import { adjacentPanelId, movePanelOnPage, readingOrder } from "./comicOperations";
+import { adjacentPanelId, deleteDialogueLine, deletePageFromProject, deletePanelFromPage, duplicatePageInProject, duplicatePanelOnPage, MAX_PAGES, MAX_PANELS_PER_PAGE, movePageInProject, movePanelOnPage, readingOrder } from "./comicOperations";
 import { loadProject, saveProject } from "./storage";
 import { chooseSaveLocation, isDesktopApp, openProjectFile, writeProjectToPath } from "./desktopFiles";
 import { CharactersPanel, StoryNotesPanel } from "./StoryPanels";
-import type { ComicPage, ComicPanel, ComicProject } from "./types";
+import type { ComicPage, ComicPanel, ComicProject, DialogueLine } from "./types";
 
 const sections = ["Story", "Pages", "Characters"] as const;
 type Section = (typeof sections)[number];
@@ -235,6 +235,84 @@ function App() {
     }), `dialogue:${lineId}`);
   }
 
+  function updateDialogueField(lineId: string, patch: Partial<DialogueLine>) {
+    if (!activePanel) return;
+    updatePanel(activePanel.id, (panel) => ({
+      ...panel,
+      dialogue: panel.dialogue.map((line) => line.id === lineId ? { ...line, ...patch } : line),
+    }));
+  }
+
+  function removeDialogueLine(lineId: string) {
+    if (!activePanel) return;
+    updatePanel(activePanel.id, (panel) => deleteDialogueLine(panel, lineId));
+    setNotice("Dialogue line deleted. Press Ctrl+Z to bring it back.");
+  }
+
+  function duplicatePanel() {
+    if (!activePage || !activePanel) return;
+    if (activePage.panels.length >= MAX_PANELS_PER_PAGE) {
+      setNotice(`A page can hold up to ${MAX_PANELS_PER_PAGE} panels.`);
+      return;
+    }
+    const index = activePage.panels.findIndex((panel) => panel.id === activePanel.id);
+    const updated = duplicatePanelOnPage(activePage, activePanel.id, makeId);
+    updatePage(activePage.id, () => updated);
+    setActivePanelId(updated.panels[index + 1]?.id ?? activePanel.id);
+    setNotice("Panel duplicated.");
+  }
+
+  function removePanel() {
+    if (!activePage || !activePanel) return;
+    const remaining = deletePanelFromPage(activePage, activePanel.id);
+    const index = activePage.panels.findIndex((panel) => panel.id === activePanel.id);
+    const nextPanel = remaining.panels[Math.min(index, remaining.panels.length - 1)];
+    updatePage(activePage.id, (page) => deletePanelFromPage(page, activePanel.id));
+    setActivePanelId(nextPanel?.id ?? "");
+    setNotice("Panel deleted. Press Ctrl+Z to bring it back.");
+  }
+
+  function updatePageMeta(pageId: string, patch: Partial<ComicPage>) {
+    updatePage(pageId, (page) => ({ ...page, ...patch }), `page:${pageId}:${Object.keys(patch).join(",")}`);
+  }
+
+  function movePage(direction: -1 | 1) {
+    if (!activePage) return;
+    commitProject((current) => ({ ...current, pages: movePageInProject(current.pages, activePage.id, direction) }));
+  }
+
+  function duplicatePage() {
+    if (!activePage) return;
+    if (project.pages.length >= MAX_PAGES) {
+      setNotice(`A project can hold up to ${MAX_PAGES} pages.`);
+      return;
+    }
+    const index = project.pages.findIndex((page) => page.id === activePage.id);
+    const pages = duplicatePageInProject(project.pages, activePage.id, makeId);
+    const copy = pages[index + 1];
+    commitProject((current) => ({ ...current, pages: duplicatePageInProject(current.pages, activePage.id, makeId) }));
+    if (copy) {
+      setActivePageId(copy.id);
+      setActivePanelId(copy.panels[0]?.id ?? "");
+    }
+    setNotice("Page duplicated.");
+  }
+
+  function removePage() {
+    if (!activePage) return;
+    if (project.pages.length <= 1) {
+      setNotice("A project keeps at least one page.");
+      return;
+    }
+    const index = project.pages.findIndex((page) => page.id === activePage.id);
+    const remaining = deletePageFromProject(project.pages, activePage.id);
+    const fallback = remaining[Math.min(index, remaining.length - 1)];
+    commitProject((current) => ({ ...current, pages: deletePageFromProject(current.pages, activePage.id) }));
+    setActivePageId(fallback.id);
+    setActivePanelId(fallback.panels[0]?.id ?? "");
+    setNotice("Page deleted. Press Ctrl+Z to bring it back.");
+  }
+
   function addDialogueLine() {
     if (!activePanel) return;
     updatePanel(activePanel.id, (panel) => ({
@@ -396,7 +474,7 @@ function App() {
             <div className="page-header">
               <div>
                 <div className="eyebrow">{project.subtitle}</div>
-                <h1 id="page-heading">{activeSection === "Pages" ? activePage?.title ?? "New page" : activeSection === "Story" ? "Story overview" : "Characters"}</h1>
+                {activeSection === "Pages" && activePage ? <label className="sr-only" htmlFor="page-title">Page title</label> : null}<h1 id="page-heading">{activeSection === "Pages" && activePage ? <input id="page-title" className="page-title-input" value={activePage.title} onChange={(event) => updatePageMeta(activePage.id, { title: event.target.value })} /> : activeSection === "Story" ? "Story overview" : activeSection === "Pages" ? "New page" : "Characters"}</h1>
               </div>
               <div className="page-actions">
                 {desktop && <button className="quiet-button" type="button" onClick={openFromFile}>Open file</button>}
@@ -427,7 +505,7 @@ function App() {
               <>
                 <div className="canvas-toolbar">
                   <div className="canvas-label"><span className="page-number">{String(activePage.number).padStart(2, "0")}</span><span>PAGE {String(activePage.number).padStart(2, "0")}</span><span className="muted-dot">·</span><span>{activePage.panels.length} panels</span></div>
-                  <div className="view-tools"><button type="button" aria-label="Zoom out" onClick={() => setNotice("Zoom controls are planned; preview is fitted to this workspace.")}>−</button><span>Fit</span><button type="button" aria-label="Zoom in" onClick={() => setNotice("Zoom controls are planned; preview is fitted to this workspace.")}>＋</button><span className="tool-divider" /><button type="button" aria-label="More page actions" onClick={() => setNotice("Page options are coming in a later pass.")}>•••</button></div>
+                  <div className="view-tools page-actions" role="group" aria-label="Page actions"><button type="button" onClick={() => movePage(-1)} disabled={activePage.number <= 1}>↑ Earlier</button><button type="button" onClick={() => movePage(1)} disabled={activePage.number >= project.pages.length}>↓ Later</button><span className="tool-divider" /><button type="button" onClick={duplicatePage}>Duplicate</button><button type="button" onClick={removePage} disabled={project.pages.length <= 1}>Delete page</button></div>
                 </div>
 
                 <div className="board-scroll">
@@ -476,14 +554,15 @@ function App() {
           </section>
 
           <aside className="inspector" aria-label="Panel details">
-            <div className="inspector-heading"><div><span className="eyebrow">PAGE {String(activePage?.number ?? 1).padStart(2, "0")}</span><h2>Panel details</h2></div><button className="icon-button" type="button" aria-label="More panel actions" onClick={() => setNotice("More panel actions are coming soon.")}>•••</button></div>
+            <div className="inspector-heading"><div><span className="eyebrow">PAGE {String(activePage?.number ?? 1).padStart(2, "0")}</span><h2>Panel details</h2></div></div>
             {activePanel ? (
               <>
                 <div className="selected-panel-card"><div className={`selected-panel-art panel-${activePanel.tone}`} aria-hidden="true"><span className="scene-sun" /><span className="scene-horizon" /><span className="scene-shape scene-shape-one" /><span className="scene-shape scene-shape-two" /><span className="scene-grain" /></div><div className="selected-card-copy"><span className="eyebrow">PANEL {activePanel.label}</span><p>{activePanel.beat}</p></div></div>
                 <div className="inspector-section"><div className="field-heading"><label htmlFor="scene-description">Scene description</label><span>{activePanel.beat.length} characters</span></div><textarea id="scene-description" className="text-field scene-field" value={activePanel.beat} onChange={(event) => updatePanel(activePanel.id, (panel) => ({ ...panel, beat: event.target.value }), `beat:${activePanel.id}`)} rows={4} /><p className="field-help">What does the reader see in this moment?</p></div>
-                <div className="inspector-section dialogue-section"><div className="field-heading"><span>Lettering &amp; dialogue</span><button className="text-link" type="button" onClick={addDialogueLine}>＋ Add line</button></div>{activePanel.dialogue.length === 0 && <p className="empty-dialogue">No dialogue yet. Add a line for speech, narration, or a sound effect.</p>}{activePanel.dialogue.map((line, index) => <div className="dialogue-entry" key={line.id}><div className="speaker-label"><span className="speaker-dot" />{line.speaker}<span className="line-type">{line.kind}</span></div><label className="sr-only" htmlFor={`dialogue-text-${index}`}>{line.speaker} {line.kind} text</label><textarea id={`dialogue-text-${index}`} className="text-field dialogue-field" placeholder="Write dialogue or a caption…" value={line.text} onChange={(event) => updateDialogue(line.id, event.target.value)} rows={3} /></div>)}<p className="field-help">Text stays editable and separate from your artwork.</p></div>
-                <div className="inspector-section"><div className="field-heading"><span>Artist's note</span><button className="text-link" type="button" onClick={() => setNotice("Artwork references can be attached in a future iteration.")}>＋ Reference</button></div><div className="artist-note"><span className="note-icon">✳</span><p>{activePanel.artNote}</p><button type="button" aria-label="Edit artist note" onClick={() => { const replacement = window.prompt("Artist's note", activePanel.artNote); if (replacement !== null) updatePanel(activePanel.id, (panel) => ({ ...panel, artNote: replacement })); }}>↗</button></div></div>
-                <div className="inspector-section reorder-section"><span className="field-title">Panel order</span><div className="reorder-buttons"><button type="button" onClick={() => movePanel(-1)} disabled={activePage?.panels[0]?.id === activePanel.id}>↑ <span>Move earlier</span></button><button type="button" onClick={() => movePanel(1)} disabled={activePage?.panels[activePage.panels.length - 1]?.id === activePanel.id}>↓ <span>Move later</span></button></div></div>
+                <div className="inspector-section dialogue-section"><div className="field-heading"><span>Lettering &amp; dialogue</span><button className="text-link" type="button" onClick={addDialogueLine}>＋ Add line</button></div>{activePanel.dialogue.length === 0 && <p className="empty-dialogue">No dialogue yet. Add a line for speech, narration, or a sound effect.</p>}{activePanel.dialogue.map((line, index) => <div className="dialogue-entry" key={line.id}><div className="dialogue-controls"><label className="sr-only" htmlFor={`dialogue-speaker-${index}`}>Speaker name</label><input id={`dialogue-speaker-${index}`} className="text-field speaker-input" value={line.speaker} onChange={(event) => updateDialogueField(line.id, { speaker: event.target.value })} /><label className="sr-only" htmlFor={`dialogue-kind-${index}`}>Line type</label><select id={`dialogue-kind-${index}`} className="text-field" value={line.kind} onChange={(event) => updateDialogueField(line.id, { kind: event.target.value as DialogueLine["kind"] })}><option value="speech">Speech</option><option value="caption">Caption</option><option value="sfx">Sound effect</option></select><button className="text-link" type="button" onClick={() => removeDialogueLine(line.id)} aria-label={`Delete ${line.speaker} line`}>Delete</button></div><label className="sr-only" htmlFor={`dialogue-text-${index}`}>{line.speaker} {line.kind} text</label><textarea id={`dialogue-text-${index}`} className="text-field dialogue-field" placeholder="Write dialogue or a caption…" value={line.text} onChange={(event) => updateDialogue(line.id, event.target.value)} rows={3} /></div>)}<p className="field-help">Text stays editable and separate from your artwork.</p></div>
+                <div className="inspector-section"><div className="field-heading"><label htmlFor="artist-note">Artist's note</label></div><textarea id="artist-note" className="text-field" value={activePanel.artNote} onChange={(event) => updatePanel(activePanel.id, (panel) => ({ ...panel, artNote: event.target.value }), `artnote:${activePanel.id}`)} rows={3} placeholder="Note for the artist" /></div>
+                <div className="inspector-section"><div className="field-heading"><label htmlFor="panel-tone">Colour tone</label></div><select id="panel-tone" className="text-field" value={activePanel.tone} onChange={(event) => updatePanel(activePanel.id, (panel) => ({ ...panel, tone: event.target.value as ComicPanel["tone"] }))}><option value="blue">Blue</option><option value="rose">Rose</option><option value="gold">Gold</option><option value="mint">Mint</option></select><div className="field-heading"><label htmlFor="panel-layout">Panel shape</label></div><select id="panel-layout" className="text-field" value={activePanel.layout} onChange={(event) => updatePanel(activePanel.id, (panel) => ({ ...panel, layout: event.target.value as ComicPanel["layout"] }))}><option value="wide">Wide</option><option value="square">Square</option><option value="tall">Tall</option></select></div>
+                <div className="inspector-section reorder-section"><span className="field-title">Panel order</span><div className="reorder-buttons"><button type="button" onClick={() => movePanel(-1)} disabled={activePage?.panels[0]?.id === activePanel.id}>↑ <span>Move earlier</span></button><button type="button" onClick={() => movePanel(1)} disabled={activePage?.panels[activePage.panels.length - 1]?.id === activePanel.id}>↓ <span>Move later</span></button></div><div className="reorder-buttons"><button type="button" onClick={duplicatePanel}>Duplicate panel</button><button type="button" onClick={removePanel}>Delete panel</button></div></div>
               </>
             ) : (
               <div className="no-selection"><span>▤</span><h3>No panel selected</h3><p>Add a panel or choose one on the page to edit its story beat and dialogue.</p><button className="primary-button" type="button" onClick={addPanel}>＋ Add panel</button></div>
