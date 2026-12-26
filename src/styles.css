@@ -126,7 +126,9 @@ h1, h2, h3, p { margin-top: 0; }
 .page-footer kbd { border: 1px solid #dfddd6; border-radius: 3px; padding: 1px 4px; margin-right: 3px; font: inherit; background: white; }
 .page-footer b { color: #5f7566; }
 
-.inspector { display: flex; flex-direction: column; min-width: 0; padding: 26px 20px 0; background: #f8f7f3; border-left: 1px solid var(--line); }
+.inspector { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 26px 20px 0; background: #f8f7f3; border-left: 1px solid var(--line); overflow-y: auto; }
+.mini-balloon-stack { position: absolute; top: 12px; right: 11px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; max-width: 54%; }
+.mini-balloon-stack .mini-balloon { position: static; max-width: 100%; }
 .inspector-heading { display: flex; justify-content: space-between; align-items: center; padding-bottom: 17px; }
 .inspector-heading h2 { margin: 5px 0 0; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 22px; }
 .icon-button { border: 0; background: transparent; cursor: pointer; color: #878b82; letter-spacing: 1px; padding: 8px; }
@@ -274,3 +276,4 @@ h1, h2, h3, p { margin-top: 0; }
 .inspector .dialogue-controls select.text-field { width: auto; margin-bottom: 0; }
 .inspector .dialogue-controls .speaker-input { width: auto; margin-bottom: 0; }
 .inspector textarea.text-field { width: 100%; resize: vertical; box-sizing: border-box; }
+.speaker-caption { color: #5d625a; font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
