@@ -6,75 +6,115 @@ export function makeRecordId(prefix: string) {
   return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`}`;
 }
 
-type StoryProps = {
+type StoryPanelProps = {
   notes: StoryNote[];
-  onChange: (notes: StoryNote[], coalesceKey?: string) => void;
+  onChangeNotes: (notes: StoryNote[], coalesceKey?: string) => void;
+  beats: StoryBeat[];
+  onChangeBeats: (beats: StoryBeat[], coalesceKey?: string) => void;
 };
 
-export function StoryOutlinePanel({ beats, onChange }: { beats: StoryBeat[]; onChange: (beats: StoryBeat[], coalesceKey?: string) => void }) {
-  function update(id: string, patch: Partial<StoryBeat>) {
-    const field = Object.keys(patch).join(",");
-    onChange(beats.map((beat) => (beat.id === id ? { ...beat, ...patch } : beat)), `beat:${id}:${field}`);
+type StoryView = { kind: "list" } | { kind: "note"; id: string } | { kind: "beat"; id: string };
+
+/** Story tab: a list of story notes and a list of outline beats. Click one to open its details. */
+export function StoryPanel({ notes, onChangeNotes, beats, onChangeBeats }: StoryPanelProps) {
+  const [view, setView] = useState<StoryView>({ kind: "list" });
+  const note = view.kind === "note" ? notes.find((item) => item.id === view.id) : undefined;
+  const beat = view.kind === "beat" ? beats.find((item) => item.id === view.id) : undefined;
+
+  useEffect(() => {
+    if ((view.kind === "note" && !note) || (view.kind === "beat" && !beat)) setView({ kind: "list" });
+  }, [view, note, beat]);
+
+  function updateNote(id: string, patch: Partial<StoryNote>) {
+    onChangeNotes(notes.map((item) => (item.id === id ? { ...item, ...patch } : item)), `note:${id}:${Object.keys(patch).join(",")}`);
   }
-  function move(index: number, step: number) {
+  function updateBeat(id: string, patch: Partial<StoryBeat>) {
+    onChangeBeats(beats.map((item) => (item.id === id ? { ...item, ...patch } : item)), `beat:${id}:${Object.keys(patch).join(",")}`);
+  }
+  function moveBeat(index: number, step: number) {
     const target = index + step;
     if (target < 0 || target >= beats.length) return;
     const next = [...beats];
     [next[index], next[target]] = [next[target], next[index]];
-    onChange(next);
+    onChangeBeats(next);
   }
 
-  return (
-    <section className="record-section" aria-labelledby="story-outline-heading">
-      <div className="record-heading">
-        <h2 id="story-outline-heading">Story outline</h2>
-        <button className="primary-button" type="button" onClick={() => onChange([...beats, { id: makeRecordId("beat"), title: "", summary: "" }])}>＋ Add beat</button>
+  if (note) return (
+    <section className="record-section place-detail" aria-labelledby="story-item-heading">
+      <div className="record-heading place-detail-heading">
+        <button className="quiet-button" type="button" onClick={() => setView({ kind: "list" })}>‹ Story</button>
+        <button className="quiet-button" type="button" onClick={() => { onChangeNotes(notes.filter((item) => item.id !== note.id)); setView({ kind: "list" }); }}>Delete note</button>
       </div>
-      <p className="field-help">The big steps of your story, in order. Link each scene to a beat in the panel details.</p>
-      {beats.length === 0 && <p className="empty-dialogue">No outline yet. Add the first beat, such as "Mara finds the signal".</p>}
-      {beats.map((beat, index) => (
-        <article className="record-card" key={beat.id} aria-label={`Beat ${index + 1}`}>
-          <label className="field-title" htmlFor={`beat-title-${beat.id}`}>Beat {index + 1} title</label>
-          <input dir="auto" id={`beat-title-${beat.id}`} className="text-field" value={beat.title} placeholder="e.g. Mara finds the signal" onChange={(event) => update(beat.id, { title: event.target.value })} />
-          <label className="field-title" htmlFor={`beat-summary-${beat.id}`}>What happens</label>
-          <textarea dir="auto" id={`beat-summary-${beat.id}`} className="text-field" rows={3} value={beat.summary} onChange={(event) => update(beat.id, { summary: event.target.value })} />
-          <div className="record-actions">
-            <button className="quiet-button" type="button" disabled={index === 0} onClick={() => move(index, -1)}>Move up</button>
-            <button className="quiet-button" type="button" disabled={index === beats.length - 1} onClick={() => move(index, 1)}>Move down</button>
-            <button className="quiet-button" type="button" onClick={() => onChange(beats.filter((item) => item.id !== beat.id))}>Delete beat</button>
-          </div>
-        </article>
-      ))}
+      <h2 id="story-item-heading" className="place-detail-title">{note.title || "Untitled note"}</h2>
+      <label className="field-title" htmlFor="note-title">Title</label>
+      <input dir="auto" id="note-title" className="text-field" value={note.title} onChange={(event) => updateNote(note.id, { title: event.target.value })} />
+      <label className="field-title" htmlFor="note-body">Note</label>
+      <textarea dir="auto" id="note-body" className="text-field" rows={8} value={note.body} onChange={(event) => updateNote(note.id, { body: event.target.value })} />
     </section>
   );
-}
 
-export function StoryNotesPanel({ notes, onChange }: StoryProps) {
-  function update(id: string, patch: Partial<StoryNote>) {
-    const field = Object.keys(patch).join(",");
-    onChange(notes.map((note) => (note.id === id ? { ...note, ...patch } : note)), `note:${id}:${field}`);
-  }
-  function remove(id: string) {
-    onChange(notes.filter((note) => note.id !== id));
+  if (beat) {
+    const index = beats.findIndex((item) => item.id === beat.id);
+    return (
+      <section className="record-section place-detail" aria-labelledby="story-item-heading">
+        <div className="record-heading place-detail-heading">
+          <button className="quiet-button" type="button" onClick={() => setView({ kind: "list" })}>‹ Story</button>
+          <div className="record-actions">
+            <button className="quiet-button" type="button" disabled={index === 0} onClick={() => moveBeat(index, -1)}>Move up</button>
+            <button className="quiet-button" type="button" disabled={index === beats.length - 1} onClick={() => moveBeat(index, 1)}>Move down</button>
+            <button className="quiet-button" type="button" onClick={() => { onChangeBeats(beats.filter((item) => item.id !== beat.id)); setView({ kind: "list" }); }}>Delete beat</button>
+          </div>
+        </div>
+        <h2 id="story-item-heading" className="place-detail-title">Beat {index + 1}: {beat.title || "Untitled beat"}</h2>
+        <label className="field-title" htmlFor="beat-title">Beat title</label>
+        <input dir="auto" id="beat-title" className="text-field" value={beat.title} placeholder="e.g. Mara finds the signal" onChange={(event) => updateBeat(beat.id, { title: event.target.value })} />
+        <label className="field-title" htmlFor="beat-summary">What happens</label>
+        <textarea dir="auto" id="beat-summary" className="text-field" rows={6} value={beat.summary} onChange={(event) => updateBeat(beat.id, { summary: event.target.value })} />
+      </section>
+    );
   }
 
   return (
-    <section className="record-section" aria-labelledby="story-notes-heading">
-      <div className="record-heading">
-        <h2 id="story-notes-heading">Story notes</h2>
-        <button className="primary-button" type="button" onClick={() => onChange([...notes, { id: makeRecordId("note"), title: "Untitled note", body: "" }])}>＋ Add note</button>
-      </div>
-      {notes.length === 0 && <p className="empty-dialogue">No story notes yet. Add a premise, tone, or big question to keep the story on track.</p>}
-      {notes.map((note) => (
-        <article className="record-card" key={note.id} aria-label={note.title || "Untitled note"}>
-          <label className="field-title" htmlFor={`note-title-${note.id}`}>Title</label>
-          <input dir="auto" id={`note-title-${note.id}`} className="text-field" value={note.title} onChange={(event) => update(note.id, { title: event.target.value })} />
-          <label className="field-title" htmlFor={`note-body-${note.id}`}>Note</label>
-          <textarea dir="auto" id={`note-body-${note.id}`} className="text-field" rows={3} value={note.body} onChange={(event) => update(note.id, { body: event.target.value })} />
-          <div className="record-actions"><button className="quiet-button" type="button" onClick={() => remove(note.id)}>Delete note</button></div>
-        </article>
-      ))}
-    </section>
+    <>
+      <section className="record-section place-list" aria-labelledby="story-notes-heading">
+        <div className="record-heading">
+          <h2 id="story-notes-heading">Story notes</h2>
+          <button className="primary-button" type="button" onClick={() => { const id = makeRecordId("note"); onChangeNotes([...notes, { id, title: "Untitled note", body: "" }]); setView({ kind: "note", id }); }}>＋ Add note</button>
+        </div>
+        {notes.length === 0 && <p className="empty-dialogue">No story notes yet. Add a premise, tone, or big question to keep the story on track.</p>}
+        {notes.length > 0 && <ul className="place-row-list" aria-label="Story notes">
+          {notes.map((item) => (
+            <li key={item.id}>
+              <button className="place-row" type="button" onClick={() => setView({ kind: "note", id: item.id })}>
+                <span className="place-row-mark" aria-hidden="true">✎</span>
+                <span className="place-row-text"><span className="place-row-name">{item.title || "Untitled note"}</span>{item.body && <span className="place-row-mood">{item.body.slice(0, 80)}</span>}</span>
+                <span className="place-row-chevron" aria-hidden="true">›</span>
+              </button>
+            </li>
+          ))}
+        </ul>}
+      </section>
+
+      <section className="record-section place-list" aria-labelledby="story-outline-heading">
+        <div className="record-heading">
+          <h2 id="story-outline-heading">Story outline</h2>
+          <button className="primary-button" type="button" onClick={() => { const id = makeRecordId("beat"); onChangeBeats([...beats, { id, title: "", summary: "" }]); setView({ kind: "beat", id }); }}>＋ Add beat</button>
+        </div>
+        <p className="field-help">The big steps of your story, in order. Link each scene to a beat in the panel details.</p>
+        {beats.length === 0 && <p className="empty-dialogue">No outline yet. Add the first beat, such as "Mara finds the signal".</p>}
+        {beats.length > 0 && <ul className="place-row-list" aria-label="Story beats">
+          {beats.map((item, index) => (
+            <li key={item.id}>
+              <button className="place-row" type="button" onClick={() => setView({ kind: "beat", id: item.id })}>
+                <span className="place-row-mark" aria-hidden="true">{index + 1}</span>
+                <span className="place-row-text"><span className="place-row-name">{item.title || "Untitled beat"}</span>{item.summary && <span className="place-row-mood">{item.summary.slice(0, 80)}</span>}</span>
+                <span className="place-row-chevron" aria-hidden="true">›</span>
+              </button>
+            </li>
+          ))}
+        </ul>}
+      </section>
+    </>
   );
 }
 

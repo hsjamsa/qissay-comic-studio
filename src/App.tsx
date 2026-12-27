@@ -9,7 +9,7 @@ import { adjacentPanelId, deleteDialogueLine, deletePageFromProject, deletePanel
 import { loadProject, saveProject } from "./storage";
 import { chooseSaveLocation, copyPictures, isDesktopApp, openProjectFile, writeProjectToPath } from "./desktopFiles";
 import { PanelArt, PictureSlot } from "./PictureSlot";
-import { CharactersPanel, LocationsPanel, StoryNotesPanel, StoryOutlinePanel } from "./StoryPanels";
+import { CharactersPanel, LocationsPanel, StoryPanel } from "./StoryPanels";
 import type { ComicPage, ComicPanel, ComicProject, DialogueLine } from "./types";
 
 const sections = ["Story", "Pages", "Characters", "Places"] as const;
@@ -552,10 +552,7 @@ function App() {
             ) : (
               <div className="record-view">
                 {activeSection === "Story" ? (
-                  <>
-                    <StoryNotesPanel notes={project.notes ?? []} onChange={(notes, coalesceKey) => commitProject((current) => ({ ...current, notes, updatedAt: new Date().toISOString() }), coalesceKey)} />
-                    <StoryOutlinePanel beats={project.beats ?? []} onChange={(beats, coalesceKey) => commitProject((current) => ({ ...current, beats, updatedAt: new Date().toISOString() }), coalesceKey)} />
-                  </>
+                  <StoryPanel notes={project.notes ?? []} onChangeNotes={(notes, coalesceKey) => commitProject((current) => ({ ...current, notes, updatedAt: new Date().toISOString() }), coalesceKey)} beats={project.beats ?? []} onChangeBeats={(beats, coalesceKey) => commitProject((current) => ({ ...current, beats, updatedAt: new Date().toISOString() }), coalesceKey)} />
                 ) : activeSection === "Places" ? (
                   <LocationsPanel locations={project.locations ?? []} projectPath={filePath} onChange={(locations, coalesceKey) => commitProject((current) => ({ ...current, locations, updatedAt: new Date().toISOString() }), coalesceKey)} />
                 ) : (
