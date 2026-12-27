@@ -1,5 +1,5 @@
 import { PictureSlot } from "./PictureSlot";
-import type { Character, StoryNote } from "./types";
+import type { Character, Location, StoryNote } from "./types";
 
 export function makeRecordId(prefix: string) {
   return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`}`;
@@ -33,6 +33,55 @@ export function StoryNotesPanel({ notes, onChange }: StoryProps) {
           <label className="field-title" htmlFor={`note-body-${note.id}`}>Note</label>
           <textarea dir="auto" id={`note-body-${note.id}`} className="text-field" rows={3} value={note.body} onChange={(event) => update(note.id, { body: event.target.value })} />
           <div className="record-actions"><button className="quiet-button" type="button" onClick={() => remove(note.id)}>Delete note</button></div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+type LocationProps = {
+  locations: Location[];
+  projectPath: string | null;
+  onChange: (locations: Location[], coalesceKey?: string) => void;
+};
+
+/** Location sheet: a picture of the place plus what the writer and artist need to keep it consistent. */
+export function LocationsPanel({ locations, projectPath, onChange }: LocationProps) {
+  function update(id: string, patch: Partial<Location>) {
+    const field = Object.keys(patch).join(",");
+    onChange(locations.map((location) => (location.id === id ? { ...location, ...patch } : location)), `location:${id}:${field}`);
+  }
+
+  return (
+    <section className="record-section" aria-labelledby="places-heading">
+      <div className="record-heading">
+        <h2 id="places-heading">Places</h2>
+        <button className="primary-button" type="button" onClick={() => onChange([...locations, { id: makeRecordId("location"), name: "New place", description: "" }])}>＋ Add place</button>
+      </div>
+      <p className="field-help">Places in the story: add a picture so every panel set in this place looks the same, then describe it.</p>
+      {locations.length === 0 && <p className="empty-dialogue">No places yet. Add a place such as a house, street or city.</p>}
+      {locations.map((location) => (
+        <article className="record-card character-sheet" key={location.id} aria-label={location.name || "Unnamed place"}>
+          <div className="character-sheet-top">
+            <PictureSlot
+              projectPath={projectPath}
+              imageFile={location.imageFile}
+              label={`Picture of ${location.name || "this place"}`}
+              variant="scene"
+              onChange={(imageFile) => update(location.id, { imageFile })}
+            />
+            <div className="character-sheet-fields">
+              <label className="field-title" htmlFor={`loc-name-${location.id}`}>Name</label>
+              <input dir="auto" id={`loc-name-${location.id}`} className="text-field" value={location.name} onChange={(event) => update(location.id, { name: event.target.value })} />
+              <label className="field-title" htmlFor={`loc-look-${location.id}`}>What it looks like (layout, colours, key objects)</label>
+              <textarea dir="auto" id={`loc-look-${location.id}`} className="text-field" rows={3} value={location.look ?? ""} onChange={(event) => update(location.id, { look: event.target.value })} />
+              <label className="field-title" htmlFor={`loc-mood-${location.id}`}>Mood and time of day</label>
+              <input dir="auto" id={`loc-mood-${location.id}`} className="text-field" value={location.mood ?? ""} onChange={(event) => update(location.id, { mood: event.target.value })} />
+              <label className="field-title" htmlFor={`loc-desc-${location.id}`}>Story notes about this place</label>
+              <textarea dir="auto" id={`loc-desc-${location.id}`} className="text-field" rows={3} value={location.description} onChange={(event) => update(location.id, { description: event.target.value })} />
+            </div>
+          </div>
+          <div className="record-actions"><button className="quiet-button" type="button" onClick={() => onChange(locations.filter((item) => item.id !== location.id))}>Delete place</button></div>
         </article>
       ))}
     </section>

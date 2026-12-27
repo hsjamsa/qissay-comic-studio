@@ -27,10 +27,17 @@ The initial implementation should pick a narrow end-to-end slice rather than pre
 - User-facing help and an understandable demo project using original placeholder content.
 - Testable, accessible controls; useful undo for destructive edits as they are introduced.
 
+## Owner decisions on the full studio journey (approved)
+
+- The app is a **complete comic studio**, not only a page designer: story building, characters, places, script, layout, art placement, review, export and backup.
+- Order of work: (1) story building and locations, (2) consistency checks and a full review screen, (3) export (webtoon image/PDF) and single-file backup and restore, (4) art tools (overlays, text and shapes), (5) print pages. Each step is tested and documented before the next.
+- No built-in drawing or painting engine (owner: no sketch pad).
+- AI image generation is an optional add-on that the user configures with **their own API key**. The software does not supply a key, does not pay for generation, and sends data only after the user switches it on for a specific action. It needs a separate privacy and cost review before it is built.
+
 ## Explicitly out of scope until separately approved
 
 - Cloud accounts, hosting, collaborative editing, sharing links, user analytics, telemetry.
-- Any AI model/provider integration, image upload, prompt service, paid API, or cloud processing.
+- Any AI model/provider integration, image upload, prompt service, paid API, or cloud processing. (AI image generation with the user's own key is approved in principle; see "Owner decisions" above, and still needs its own review before it is built.)
 - Building a full raster drawing/painting engine or replacing Clip Studio/Krita/Photoshop.
 - Pixel-accurate PSD/PSB import/export or complex print production as a first milestone.
 - Marketplace, social network, publishing platform, monetization, subscriptions.

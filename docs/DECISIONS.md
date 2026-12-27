@@ -182,3 +182,11 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Why: the owner wants files on their own computer (storage cost and privacy). The character sheet is a picture plus fields, and a scene is a storyboard panel, so one picture slot is used for both.
 - Trade-offs: moving the project file without its folder loses pictures; the "Save as…" copy handles this for normal use. Drawing or AI image tools are not included and would need a separate decision with the owner.
 - Tests: Rust picture round-trip test, JavaScript project-format tests, owner walkthrough pending.
+
+## ADR-0019 — Complete studio scope, build order, and optional AI with the user's own key
+
+- Status: approved by the owner (answers to the scope question, plain-language summary given).
+- Decision: the app becomes a complete comic studio. Build order: story building and locations; consistency checks and review; export and backup; art tools (overlays, text, shapes); print pages. No built-in drawing engine or sketch pad.
+- AI image generation: allowed as an optional add-on where the user enters their own API key. The app does not provide a key, does not pay for generation, and sends a picture or prompt only for an action the user starts. Before it is built: a privacy review (what is sent, to whom, with the user's consent), a cost note for the user, and a check that the user's comic stays theirs.
+- Why: the owner wants a full journey from idea to finished comic. A drawing engine is high effort for a small gain because most comic makers draw in dedicated tools and import the result, which the app already supports.
+- Research note: a search for an open-source drawing library returned no usable match; no library has been chosen, and none is needed for steps 1–3.

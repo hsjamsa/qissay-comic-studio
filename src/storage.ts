@@ -54,6 +54,9 @@ function isComicProject(value: unknown): value is ComicProject {
     && (value.characters === undefined || (Array.isArray(value.characters) && value.characters.length <= 500 && value.characters.every((character) => isRecord(character)
       && typeof character.id === "string" && typeof character.name === "string" && typeof character.description === "string"
       && optionalText(character.role) && optionalText(character.look) && optionalText(character.voice) && optionalText(character.imageFile))))
+    && (value.locations === undefined || (Array.isArray(value.locations) && value.locations.length <= 500 && value.locations.every((location) => isRecord(location)
+      && typeof location.id === "string" && typeof location.name === "string" && typeof location.description === "string"
+      && optionalText(location.look) && optionalText(location.mood) && optionalText(location.imageFile))))
     && Array.isArray(value.pages)
     && value.pages.length <= 500
     && value.pages.every((page) => isRecord(page)

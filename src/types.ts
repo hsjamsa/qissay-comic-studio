@@ -42,6 +42,17 @@ export interface Character {
   imageFile?: string;
 }
 
+/** A place in the story: a set the artist draws and the writer describes. */
+export interface Location {
+  id: string;
+  name: string;
+  description: string;
+  look?: string;
+  mood?: string;
+  /** Location picture inside the project's .assets folder (desktop app only). */
+  imageFile?: string;
+}
+
 export interface ComicProject {
   schemaVersion: 1;
   title: string;
@@ -49,5 +60,6 @@ export interface ComicProject {
   updatedAt: string;
   notes?: StoryNote[];
   characters?: Character[];
+  locations?: Location[];
   pages: ComicPage[];
 }

@@ -74,3 +74,10 @@
 - Built: picture import/display/copy in the desktop backend (7 Rust tests, including a round trip), character sheet tab, scene picture box in the storyboard inspector, panel pictures on the storyboard, and copying pictures on Save as.
 - Checks: 46 JavaScript tests pass, Rust tests pass, typecheck and production build pass; browser preview checked for the Characters tab and scene picture box.
 - Not yet done: a real picture was not added in the desktop app by the assistant; owner walkthrough pending (see TEST_PLAN).
+
+## Step 1 of the studio journey: story building and locations (2026-12-27)
+
+- Owner approved the full-studio plan and its order, no sketch pad, and AI only with the user's own key (ADR-0019).
+- Built: Places tab (name, picture, look, mood, notes), saved in the project file with the same checks as characters. Fixed a heading that said "Characters" on the Places tab.
+- Checks: 47 JavaScript tests pass, typecheck and build pass; browser preview confirmed the tab, add and heading.
+- Not yet done: story outline and beat-to-scene linking are the rest of step 1; owner walkthrough pending.

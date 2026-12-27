@@ -9,10 +9,10 @@ import { adjacentPanelId, deleteDialogueLine, deletePageFromProject, deletePanel
 import { loadProject, saveProject } from "./storage";
 import { chooseSaveLocation, copyPictures, isDesktopApp, openProjectFile, writeProjectToPath } from "./desktopFiles";
 import { PanelArt, PictureSlot } from "./PictureSlot";
-import { CharactersPanel, StoryNotesPanel } from "./StoryPanels";
+import { CharactersPanel, LocationsPanel, StoryNotesPanel } from "./StoryPanels";
 import type { ComicPage, ComicPanel, ComicProject, DialogueLine } from "./types";
 
-const sections = ["Story", "Pages", "Characters"] as const;
+const sections = ["Story", "Pages", "Characters", "Places"] as const;
 type Section = (typeof sections)[number];
 
 function makeId(prefix: string) {
@@ -445,7 +445,7 @@ function App() {
             aria-current={activeSection === section ? "page" : undefined}
             onClick={() => setActiveSection(section)}
           >
-            <span className="rail-icon" aria-hidden="true">{section === "Story" ? "✳" : section === "Pages" ? "▤" : "◉"}</span>
+            <span className="rail-icon" aria-hidden="true">{section === "Story" ? "✳" : section === "Pages" ? "▤" : section === "Characters" ? "◉" : "⌂"}</span>
             <span>{section}</span>
           </button>
         ))}
@@ -481,7 +481,7 @@ function App() {
             <div className="page-header">
               <div>
                 <div className="eyebrow">{project.subtitle}</div>
-                {activeSection === "Pages" && activePage ? <label className="sr-only" htmlFor="page-title">Page title</label> : null}<h1 id="page-heading">{activeSection === "Pages" && activePage ? <input dir="auto" id="page-title" className="page-title-input" value={activePage.title} onChange={(event) => updatePageMeta(activePage.id, { title: event.target.value })} /> : activeSection === "Story" ? "Story overview" : activeSection === "Pages" ? "New page" : "Characters"}</h1>
+                {activeSection === "Pages" && activePage ? <label className="sr-only" htmlFor="page-title">Page title</label> : null}<h1 id="page-heading">{activeSection === "Pages" && activePage ? <input dir="auto" id="page-title" className="page-title-input" value={activePage.title} onChange={(event) => updatePageMeta(activePage.id, { title: event.target.value })} /> : activeSection === "Story" ? "Story overview" : activeSection === "Pages" ? "New page" : activeSection === "Places" ? "Places" : "Characters"}</h1>
               </div>
               <div className="page-actions">
                 {desktop && <button className="quiet-button" type="button" onClick={openFromFile}>Open file</button>}
@@ -553,6 +553,8 @@ function App() {
               <div className="record-view">
                 {activeSection === "Story" ? (
                   <StoryNotesPanel notes={project.notes ?? []} onChange={(notes, coalesceKey) => commitProject((current) => ({ ...current, notes, updatedAt: new Date().toISOString() }), coalesceKey)} />
+                ) : activeSection === "Places" ? (
+                  <LocationsPanel locations={project.locations ?? []} projectPath={filePath} onChange={(locations, coalesceKey) => commitProject((current) => ({ ...current, locations, updatedAt: new Date().toISOString() }), coalesceKey)} />
                 ) : (
                   <CharactersPanel characters={project.characters ?? []} projectPath={filePath} onChange={(characters, coalesceKey) => commitProject((current) => ({ ...current, characters, updatedAt: new Date().toISOString() }), coalesceKey)} />
                 )}

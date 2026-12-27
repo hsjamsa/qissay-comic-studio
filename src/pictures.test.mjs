@@ -37,3 +37,14 @@ test("a picture reference that is not text is refused", () => {
   assert.equal(parseProject(JSON.stringify(projectWith({ imageFile: 42 }))), null);
   assert.equal(parseProject(JSON.stringify(projectWith({}, { imageFile: { path: "/etc/x" } }))), null);
 });
+
+test("places keep their sheet fields and picture; bad place records are refused", () => {
+  const project = projectWith();
+  project.locations = [{ id: "l-1", name: "Lighthouse", description: "cliff", look: "white tower", mood: "night", imageFile: "img-5-6.png" }];
+  const parsed = parseProject(JSON.stringify(project));
+  assert.ok(parsed);
+  assert.equal(parsed.locations[0].imageFile, "img-5-6.png");
+  assert.equal(parsed.locations[0].mood, "night");
+  project.locations = [{ id: "l-2", name: 7, description: "" }];
+  assert.equal(parseProject(JSON.stringify(project)), null);
+});
