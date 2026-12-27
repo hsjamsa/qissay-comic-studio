@@ -36,6 +36,10 @@ Use the **Undo** and **Redo** buttons in the top bar, or press Ctrl+Z and Ctrl+Y
 
 The **Places** tab holds locations: a name, a picture, what it looks like, its mood and story notes. Use the same steps as characters.
 
+## Story outline
+
+On the **Story** tab, the **Story outline** lists the big steps of your story as numbered beats. Use **Add beat**, give it a title and say what happens, and use Move up / Move down to reorder. In the Pages tab, select a panel and choose its beat in **Story beat** in the panel details.
+
 ## Where work is kept
 
 In the desktop app, work is kept in a project file in a folder you choose. After you save or open a file once, later edits save to it automatically; the previous version is kept as a `.bak` backup next to it. The browser version keeps a draft in the browser only, which is **not a backup** and can be lost by clearing browser data or changing computers. A save error means the latest edit may not have been stored; copy important text somewhere safe before closing.

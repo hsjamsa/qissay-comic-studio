@@ -4,6 +4,7 @@ Changes that matter to the owner are recorded here. This project has not made a 
 
 ## Unreleased
 
+- Added a **Story outline** on the Story tab: numbered beats (title and what happens) that you can reorder. Each scene's panel details has a **Story beat** dropdown to link it to a beat.
 - Added **Places**: locations for the story with a picture, look, mood and notes, saved with the project and kept in the same format as characters.
 - Added pictures for characters and scenes. Each character has a character sheet: a picture plus name, role, look, voice and notes. Each scene (storyboard panel) has a picture that also shows on the storyboard. Pictures are copied into a folder beside the project file (`<name>.assets/`), so they stay on your computer. Pictures up to 10 MB: PNG, JPEG, GIF or WebP.
 - **Save as…** copies the pictures to the new file's folder.

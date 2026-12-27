@@ -90,6 +90,10 @@ Owner walkthrough, not yet done: add/duplicate/delete a panel and page; rename a
 
 1. Save the project to a file (Save). 2. Characters tab: Add character, then Add picture; the portrait appears. 3. Fill in role, look and voice; close and reopen the app; they are still there. 4. Pages tab: select a panel, Add picture under Scene picture; the picture shows on the storyboard panel. 5. Save as… to a new name: the pictures still show in the new copy. 6. Try a file that is not a picture (e.g. a .txt renamed .png): it should be refused with a message.
 
+## Story outline (owner walkthrough, pending)
+
+1. Story tab: click Add beat, give it a title and summary; add a second beat and use Move up; the order changes. 2. Pages tab: select a panel; in Story beat pick the beat; it shows in the dropdown. 3. Save, close and reopen; beats and the link are still there. 4. Delete a beat, then Undo; it comes back.
+
 ## Places (owner walkthrough, pending)
 
 1. Click Places in the left bar; the heading says "Places". 2. Add place, type a name, look, mood and notes; switch to another tab and back; the text is still there. 3. Save, close and reopen the app; the place is still there. 4. Add picture (desktop app) and check it shows. 5. Delete place, then Undo; it comes back.

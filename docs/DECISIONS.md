@@ -190,3 +190,10 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - AI image generation: allowed as an optional add-on where the user enters their own API key. The app does not provide a key, does not pay for generation, and sends a picture or prompt only for an action the user starts. Before it is built: a privacy review (what is sent, to whom, with the user's consent), a cost note for the user, and a check that the user's comic stays theirs.
 - Why: the owner wants a full journey from idea to finished comic. A drawing engine is high effort for a small gain because most comic makers draw in dedicated tools and import the result, which the app already supports.
 - Research note: a search for an open-source drawing library returned no usable match; no library has been chosen, and none is needed for steps 1–3.
+
+## ADR-0020 — Story outline and linking scenes to beats
+
+- Status: decided by the assistant under the standing decision rule (ADR-0010); plain-language note given to the owner.
+- Decision: the Story tab has an ordered outline of beats (title and summary). A scene can link to one beat with an optional field, shown as a dropdown in the panel details. The link is optional, so older projects keep working.
+- Why: writers plan by story beats first and then draw the scenes; linking keeps the outline and the pages in step. Stored in the project file, no cloud, no cost.
+- Next: show, on the outline, which scenes cover each beat, and warn when a beat has no scene (part of the Review step).

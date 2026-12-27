@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { PictureSlot } from "./PictureSlot";
-import type { Character, Location, StoryNote } from "./types";
+import type { Character, Location, StoryBeat, StoryNote } from "./types";
 
 export function makeRecordId(prefix: string) {
   return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`}`;
@@ -10,6 +10,44 @@ type StoryProps = {
   notes: StoryNote[];
   onChange: (notes: StoryNote[], coalesceKey?: string) => void;
 };
+
+export function StoryOutlinePanel({ beats, onChange }: { beats: StoryBeat[]; onChange: (beats: StoryBeat[], coalesceKey?: string) => void }) {
+  function update(id: string, patch: Partial<StoryBeat>) {
+    const field = Object.keys(patch).join(",");
+    onChange(beats.map((beat) => (beat.id === id ? { ...beat, ...patch } : beat)), `beat:${id}:${field}`);
+  }
+  function move(index: number, step: number) {
+    const target = index + step;
+    if (target < 0 || target >= beats.length) return;
+    const next = [...beats];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  }
+
+  return (
+    <section className="record-section" aria-labelledby="story-outline-heading">
+      <div className="record-heading">
+        <h2 id="story-outline-heading">Story outline</h2>
+        <button className="primary-button" type="button" onClick={() => onChange([...beats, { id: makeRecordId("beat"), title: "", summary: "" }])}>＋ Add beat</button>
+      </div>
+      <p className="field-help">The big steps of your story, in order. Link each scene to a beat in the panel details.</p>
+      {beats.length === 0 && <p className="empty-dialogue">No outline yet. Add the first beat, such as "Mara finds the signal".</p>}
+      {beats.map((beat, index) => (
+        <article className="record-card" key={beat.id} aria-label={`Beat ${index + 1}`}>
+          <label className="field-title" htmlFor={`beat-title-${beat.id}`}>Beat {index + 1} title</label>
+          <input dir="auto" id={`beat-title-${beat.id}`} className="text-field" value={beat.title} placeholder="e.g. Mara finds the signal" onChange={(event) => update(beat.id, { title: event.target.value })} />
+          <label className="field-title" htmlFor={`beat-summary-${beat.id}`}>What happens</label>
+          <textarea dir="auto" id={`beat-summary-${beat.id}`} className="text-field" rows={3} value={beat.summary} onChange={(event) => update(beat.id, { summary: event.target.value })} />
+          <div className="record-actions">
+            <button className="quiet-button" type="button" disabled={index === 0} onClick={() => move(index, -1)}>Move up</button>
+            <button className="quiet-button" type="button" disabled={index === beats.length - 1} onClick={() => move(index, 1)}>Move down</button>
+            <button className="quiet-button" type="button" onClick={() => onChange(beats.filter((item) => item.id !== beat.id))}>Delete beat</button>
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
 
 export function StoryNotesPanel({ notes, onChange }: StoryProps) {
   function update(id: string, patch: Partial<StoryNote>) {

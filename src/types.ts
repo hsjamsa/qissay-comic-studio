@@ -15,6 +15,8 @@ export interface ComicPanel {
   layout: "wide" | "square" | "tall";
   /** Name of the scene picture inside the project's .assets folder (desktop app only). */
   imageFile?: string;
+  /** Id of the story beat this scene covers (optional). */
+  beatId?: string;
 }
 
 export interface ComicPage {
@@ -28,6 +30,13 @@ export interface StoryNote {
   id: string;
   title: string;
   body: string;
+}
+
+/** A step in the story outline. Scenes can be linked to a beat. */
+export interface StoryBeat {
+  id: string;
+  title: string;
+  summary: string;
 }
 
 export interface Character {
@@ -61,5 +70,6 @@ export interface ComicProject {
   notes?: StoryNote[];
   characters?: Character[];
   locations?: Location[];
+  beats?: StoryBeat[];
   pages: ComicPage[];
 }

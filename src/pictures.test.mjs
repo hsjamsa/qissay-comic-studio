@@ -48,3 +48,14 @@ test("places keep their sheet fields and picture; bad place records are refused"
   project.locations = [{ id: "l-2", name: 7, description: "" }];
   assert.equal(parseProject(JSON.stringify(project)), null);
 });
+
+test("story outline beats are kept; scenes can link to a beat; bad beats are refused", () => {
+  const project = projectWith({ beatId: "b-1" });
+  project.beats = [{ id: "b-1", title: "Mara finds the signal", summary: "The radio jumps." }];
+  const parsed = parseProject(JSON.stringify(project));
+  assert.ok(parsed);
+  assert.equal(parsed.beats[0].title, "Mara finds the signal");
+  assert.equal(parsed.pages[0].panels[0].beatId, "b-1");
+  project.beats = [{ id: "b-2", title: 3, summary: "" }];
+  assert.equal(parseProject(JSON.stringify(project)), null);
+});
