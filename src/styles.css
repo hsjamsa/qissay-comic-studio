@@ -284,3 +284,4 @@ h1, h2, h3, p { margin-top: 0; }
 [dir="auto"] { unicode-bidi: plaintext; }
 .project-title-input { padding: 8px 0 12px; line-height: 2; min-height: 40px; }
 .mini-balloon { white-space: pre-line; }
+.page-title-input { line-height: 2.1; padding: .1em 0 .3em; min-height: 1.9em; }
