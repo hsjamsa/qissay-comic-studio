@@ -19,7 +19,7 @@ ComicProject
 ├── readingDirection: left-to-right | right-to-left | vertical-scroll | custom
 ├── format: flexible project settings (not a print guarantee)
 ├── notes[]
-├── characters[]
+├── characters[] (name, role, look, voice, description, optional imageFile)
 ├── locations[]
 ├── scenes[]
 └── pages[]
@@ -27,6 +27,7 @@ ComicProject
     └── panels[]
         ├── panelId, panelOrder, description, transition/beat notes
         ├── dialogueItems[] (speaker, kind, text, optional lettering note)
+        ├── optional imageFile (picture file name in the project's .assets folder)
         └── assetReferences[] (local project asset ID, role, alt/continuity note)
 ```
 

@@ -286,3 +286,22 @@ h1, h2, h3, p { margin-top: 0; }
 .mini-balloon { white-space: pre-line; }
 .page-title-input { line-height: 2.1; padding: .1em 0 .3em; min-height: 1.9em; }
 input[dir="auto"].project-title-input, input[dir="auto"].page-title-input, input[dir="auto"].speaker-input { line-height: 2.5; min-height: 2.6em; padding-top: .25em; padding-bottom: .6em; height: auto; }
+
+/* Pictures: character sheets, scene pictures and storyboard panel art */
+.character-sheet-top { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; align-items: start; }
+.character-sheet-fields { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.picture-slot { display: flex; flex-direction: column; gap: 8px; }
+.picture-frame { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px dashed #b9bdb2; border-radius: 8px; background: #eef0ea; color: #6b6f66; }
+.portrait-frame { width: 160px; height: 200px; }
+.scene-frame { width: 100%; aspect-ratio: 4 / 3; }
+.picture-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.picture-empty { font-size: 28px; opacity: .6; }
+.picture-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.picture-error { color: #8a2d1f; }
+.panel-picture { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.panel-picture img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.comic-panel .panel-index, .comic-panel .panel-caption, .comic-panel .mini-balloon-stack { z-index: 1; }
+.selected-panel-art { overflow: hidden; }
+.selected-panel-art .panel-picture { z-index: 0; }
+.selected-panel-art .scene-sun, .selected-panel-art .scene-horizon, .selected-panel-art .scene-shape, .selected-panel-art .scene-grain { z-index: 0; }
+@media (max-width: 760px) { .character-sheet-top { grid-template-columns: 1fr; } .portrait-frame { width: 100%; height: 220px; } }

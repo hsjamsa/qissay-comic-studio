@@ -86,6 +86,10 @@ Automated: `npm test` covers duplicate, delete and move for panels and pages, di
 
 Owner walkthrough, not yet done: add/duplicate/delete a panel and page; rename a page title; change a dialogue speaker and line type; delete a dialogue line; change tone and shape; edit the artist's note; undo each action with Ctrl+Z.
 
+## Pictures and character sheets (owner walkthrough, pending)
+
+1. Save the project to a file (Save). 2. Characters tab: Add character, then Add picture; the portrait appears. 3. Fill in role, look and voice; close and reopen the app; they are still there. 4. Pages tab: select a panel, Add picture under Scene picture; the picture shows on the storyboard panel. 5. Save as… to a new name: the pictures still show in the new copy. 6. Try a file that is not a picture (e.g. a .txt renamed .png): it should be refused with a message.
+
 ## Urdu support (owner walkthrough, pending)
 
 1. Open Qissay. In the project title, type `میری کہانی`. Expected: Urdu appears right-aligned, correctly joined, in the Nastaliq style.

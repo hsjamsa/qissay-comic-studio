@@ -67,3 +67,10 @@
 - Tests: `npm test` 35 of 35 pass (17 new history checks); `npm run build` and `npm run typecheck` pass; `cargo test` 3 of 3 pass.
 - Not verified by the assistant: undo inside the native desktop window (click-through). Listed in `docs/TEST_PLAN.md` for the owner walkthrough.
 
+
+## Pictures for characters and scenes (2026-12-27)
+
+- Owner asked for real graphics: a full character sheet (picture plus fields) and scene pictures. Decision recorded in ADR-0018: pictures stay local, copied beside the project file, no upload and no AI image service.
+- Built: picture import/display/copy in the desktop backend (7 Rust tests, including a round trip), character sheet tab, scene picture box in the storyboard inspector, panel pictures on the storyboard, and copying pictures on Save as.
+- Checks: 46 JavaScript tests pass, Rust tests pass, typecheck and production build pass; browser preview checked for the Characters tab and scene picture box.
+- Not yet done: a real picture was not added in the desktop app by the assistant; owner walkthrough pending (see TEST_PLAN).

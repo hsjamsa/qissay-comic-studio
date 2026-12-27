@@ -1,3 +1,4 @@
+import { PictureSlot } from "./PictureSlot";
 import type { Character, StoryNote } from "./types";
 
 export function makeRecordId(prefix: string) {
@@ -40,10 +41,12 @@ export function StoryNotesPanel({ notes, onChange }: StoryProps) {
 
 type CharacterProps = {
   characters: Character[];
+  projectPath: string | null;
   onChange: (characters: Character[], coalesceKey?: string) => void;
 };
 
-export function CharactersPanel({ characters, onChange }: CharacterProps) {
+/** Character sheet: picture plus the look, role, voice and notes a writer and artist need. */
+export function CharactersPanel({ characters, projectPath, onChange }: CharacterProps) {
   function update(id: string, patch: Partial<Character>) {
     const field = Object.keys(patch).join(",");
     onChange(characters.map((character) => (character.id === id ? { ...character, ...patch } : character)), `character:${id}:${field}`);
@@ -58,13 +61,31 @@ export function CharactersPanel({ characters, onChange }: CharacterProps) {
         <h2 id="characters-heading">Characters</h2>
         <button className="primary-button" type="button" onClick={() => onChange([...characters, { id: makeRecordId("character"), name: "New character", description: "" }])}>＋ Add character</button>
       </div>
-      {characters.length === 0 && <p className="empty-dialogue">No characters yet. Add names and notes to keep their look and voice consistent.</p>}
+      <p className="field-help">A character sheet: add a picture so the artist and you keep the look consistent, then describe the role, look and voice.</p>
+      {characters.length === 0 && <p className="empty-dialogue">No characters yet. Add a character to start a character sheet.</p>}
       {characters.map((character) => (
-        <article className="record-card" key={character.id} aria-label={character.name || "Unnamed character"}>
-          <label className="field-title" htmlFor={`char-name-${character.id}`}>Name</label>
-          <input dir="auto" id={`char-name-${character.id}`} className="text-field" value={character.name} onChange={(event) => update(character.id, { name: event.target.value })} />
-          <label className="field-title" htmlFor={`char-desc-${character.id}`}>Notes on look, voice, and role</label>
-          <textarea dir="auto" id={`char-desc-${character.id}`} className="text-field" rows={3} value={character.description} onChange={(event) => update(character.id, { description: event.target.value })} />
+        <article className="record-card character-sheet" key={character.id} aria-label={character.name || "Unnamed character"}>
+          <div className="character-sheet-top">
+            <PictureSlot
+              projectPath={projectPath}
+              imageFile={character.imageFile}
+              label={`Character picture for ${character.name || "this character"}`}
+              variant="portrait"
+              onChange={(imageFile) => update(character.id, { imageFile })}
+            />
+            <div className="character-sheet-fields">
+              <label className="field-title" htmlFor={`char-name-${character.id}`}>Name</label>
+              <input dir="auto" id={`char-name-${character.id}`} className="text-field" value={character.name} onChange={(event) => update(character.id, { name: event.target.value })} />
+              <label className="field-title" htmlFor={`char-role-${character.id}`}>Role in the story</label>
+              <input dir="auto" id={`char-role-${character.id}`} className="text-field" value={character.role ?? ""} placeholder="e.g. hero, rival, mentor" onChange={(event) => update(character.id, { role: event.target.value })} />
+              <label className="field-title" htmlFor={`char-look-${character.id}`}>Look (height, hair, clothes, distinct marks)</label>
+              <textarea dir="auto" id={`char-look-${character.id}`} className="text-field" rows={3} value={character.look ?? ""} onChange={(event) => update(character.id, { look: event.target.value })} />
+              <label className="field-title" htmlFor={`char-voice-${character.id}`}>Voice and way of speaking</label>
+              <textarea dir="auto" id={`char-voice-${character.id}`} className="text-field" rows={2} value={character.voice ?? ""} onChange={(event) => update(character.id, { voice: event.target.value })} />
+              <label className="field-title" htmlFor={`char-desc-${character.id}`}>Notes on personality and backstory</label>
+              <textarea dir="auto" id={`char-desc-${character.id}`} className="text-field" rows={3} value={character.description} onChange={(event) => update(character.id, { description: event.target.value })} />
+            </div>
+          </div>
           <div className="record-actions"><button className="quiet-button" type="button" onClick={() => remove(character.id)}>Delete character</button></div>
         </article>
       ))}

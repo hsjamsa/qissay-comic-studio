@@ -174,3 +174,11 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Speech balloons and the reading preview keep the line breaks typed with Enter (CSS `white-space: pre-line`), so a balloon with an Urdu line and an English line shows both rows.
 - The project title box and the big page title box get more height and line spacing so Urdu Nastaliq letters with descenders are no longer clipped at the bottom. (The big page title is a separate box from the top-bar title. A later pass measured every Urdu box in the app: the top-bar title, big page title and speaker name had been clipping because a broader rule overrode the first fix. Those boxes now have a stronger override, and measured with no overflow.)
 - Tests: existing 43 checks still pass; typecheck clean. Visual check of balloon rows and title box done in a browser preview; owner test in the desktop app still needed.
+
+## ADR-0018 — Pictures for characters and scenes are stored locally beside the project file
+
+- Status: provisional (routine technical decision made under ADR-0010).
+- Decision: each picture is copied into `<project name>.assets/` next to the project JSON file. The JSON stores only the picture's file name. Accepted types: PNG, JPEG, GIF, WebP, up to 10 MB, checked by file signature (not by extension). Pictures are shown from the local file; nothing is uploaded and no AI image service is used.
+- Why: the owner wants files on their own computer (storage cost and privacy). The character sheet is a picture plus fields, and a scene is a storyboard panel, so one picture slot is used for both.
+- Trade-offs: moving the project file without its folder loses pictures; the "Save as…" copy handles this for normal use. Drawing or AI image tools are not included and would need a separate decision with the owner.
+- Tests: Rust picture round-trip test, JavaScript project-format tests, owner walkthrough pending.

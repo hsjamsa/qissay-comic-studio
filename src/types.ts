@@ -13,6 +13,8 @@ export interface ComicPanel {
   dialogue: DialogueLine[];
   tone: "blue" | "rose" | "gold" | "mint";
   layout: "wide" | "square" | "tall";
+  /** Name of the scene picture inside the project's .assets folder (desktop app only). */
+  imageFile?: string;
 }
 
 export interface ComicPage {
@@ -31,7 +33,13 @@ export interface StoryNote {
 export interface Character {
   id: string;
   name: string;
+  /** Notes on personality and story role. Kept as `description` for older projects. */
   description: string;
+  role?: string;
+  look?: string;
+  voice?: string;
+  /** Character picture (character sheet) inside the project's .assets folder. */
+  imageFile?: string;
 }
 
 export interface ComicProject {

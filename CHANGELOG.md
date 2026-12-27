@@ -4,6 +4,8 @@ Changes that matter to the owner are recorded here. This project has not made a 
 
 ## Unreleased
 
+- Added pictures for characters and scenes. Each character has a character sheet: a picture plus name, role, look, voice and notes. Each scene (storyboard panel) has a picture that also shows on the storyboard. Pictures are copied into a folder beside the project file (`<name>.assets/`), so they stay on your computer. Pictures up to 10 MB: PNG, JPEG, GIF or WebP.
+- **Save as…** copies the pictures to the new file's folder.
 - Simplified saving: the toolbar now has **Save** (writes to the current file, asks for a location only the first time, and switches on autosave) and **Save as…** (saves a copy elsewhere). The old "Save to file" button was the confusing duplicate.
 - Speech balloons and the reading preview now keep line breaks typed with Enter, so an Urdu line and an English line show as two rows.
 - The project title box is taller so Urdu Nastaliq letters are no longer clipped at the bottom.

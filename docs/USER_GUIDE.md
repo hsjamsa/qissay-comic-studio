@@ -26,6 +26,12 @@ It is not a finished comic-making product. It does not yet offer project backup/
 
 Use the **Undo** and **Redo** buttons in the top bar, or press Ctrl+Z and Ctrl+Y (Cmd+Z on a Mac). Up to 100 steps are remembered while the app is open; the history is cleared when you close the app or open a different file. Deleting a story note or character can be undone, so there is no confirmation question.
 
+## Pictures and character sheets
+
+- **Characters:** open the Characters tab, press **Add character**, then fill in the sheet. Use **Add picture** on the sheet to add a portrait. Save the project file first (pictures are stored beside it).
+- **Scenes:** select a panel on the storyboard; the inspector has a **Scene picture** box. The picture also appears on that panel in the storyboard.
+- Pictures are copied into a folder named after your project file (for example `My comic.assets`). Keep that folder next to the project file.
+
 ## Where work is kept
 
 In the desktop app, work is kept in a project file in a folder you choose. After you save or open a file once, later edits save to it automatically; the previous version is kept as a `.bak` backup next to it. The browser version keeps a draft in the browser only, which is **not a backup** and can be lost by clearing browser data or changing computers. A save error means the latest edit may not have been stored; copy important text somewhere safe before closing.

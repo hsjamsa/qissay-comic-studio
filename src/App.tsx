@@ -7,7 +7,8 @@ import { History } from "./history";
 import { initialProject } from "./initialProject";
 import { adjacentPanelId, deleteDialogueLine, deletePageFromProject, deletePanelFromPage, duplicatePageInProject, duplicatePanelOnPage, MAX_PAGES, MAX_PANELS_PER_PAGE, movePageInProject, movePanelOnPage, readingOrder } from "./comicOperations";
 import { loadProject, saveProject } from "./storage";
-import { chooseSaveLocation, isDesktopApp, openProjectFile, writeProjectToPath } from "./desktopFiles";
+import { chooseSaveLocation, copyPictures, isDesktopApp, openProjectFile, writeProjectToPath } from "./desktopFiles";
+import { PanelArt, PictureSlot } from "./PictureSlot";
 import { CharactersPanel, StoryNotesPanel } from "./StoryPanels";
 import type { ComicPage, ComicPanel, ComicProject, DialogueLine } from "./types";
 
@@ -99,6 +100,12 @@ function App() {
     if (askForLocation || !path) {
       path = await chooseSaveLocation(projectRef.current.title);
       if (!path) return;
+    }
+    const previousPath = autosave.targetPath;
+    if (previousPath && previousPath !== path) {
+      // Saving under a new name: carry the pictures along so the new file can show them.
+      const copied = await copyPictures(previousPath, path);
+      if (!copied.ok) setNotice(copied.message);
     }
     const pending = autosave.saveTo(path, projectRef.current);
     setFilePath(path);
@@ -531,6 +538,7 @@ function App() {
                           <span className="scene-shape scene-shape-three" />
                           <span className="scene-grain" />
                         </span>
+                        <PanelArt projectPath={filePath} imageFile={panel.imageFile} />
                         <span dir="auto" className="panel-caption">{panel.beat}</span>
                         {panel.dialogue.length > 0 && <span className="mini-balloon-stack">{panel.dialogue.filter((line) => line.text.trim()).map((line) => <span key={line.id} className={`mini-balloon ${line.kind === "caption" ? "caption-balloon" : ""}`}>{line.kind === "sfx" ? line.text : `${line.speaker ? `${line.speaker}: ` : ""}${line.text}`}</span>)}</span>}
                       </button>
@@ -546,7 +554,7 @@ function App() {
                 {activeSection === "Story" ? (
                   <StoryNotesPanel notes={project.notes ?? []} onChange={(notes, coalesceKey) => commitProject((current) => ({ ...current, notes, updatedAt: new Date().toISOString() }), coalesceKey)} />
                 ) : (
-                  <CharactersPanel characters={project.characters ?? []} onChange={(characters, coalesceKey) => commitProject((current) => ({ ...current, characters, updatedAt: new Date().toISOString() }), coalesceKey)} />
+                  <CharactersPanel characters={project.characters ?? []} projectPath={filePath} onChange={(characters, coalesceKey) => commitProject((current) => ({ ...current, characters, updatedAt: new Date().toISOString() }), coalesceKey)} />
                 )}
                 <button className="quiet-button return-button" type="button" onClick={() => setActiveSection("Pages")}>Go to storyboard →</button>
               </div>
@@ -557,7 +565,8 @@ function App() {
             <div className="inspector-heading"><div><span className="eyebrow">PAGE {String(activePage?.number ?? 1).padStart(2, "0")}</span><h2>Panel details</h2></div></div>
             {activePanel ? (
               <>
-                <div className="selected-panel-card"><div className={`selected-panel-art panel-${activePanel.tone}`} aria-hidden="true"><span className="scene-sun" /><span className="scene-horizon" /><span className="scene-shape scene-shape-one" /><span className="scene-shape scene-shape-two" /><span className="scene-grain" /></div><div className="selected-card-copy"><span className="eyebrow">PANEL {activePanel.label}</span><p>{activePanel.beat}</p></div></div>
+                <div className="selected-panel-card"><div className={`selected-panel-art panel-${activePanel.tone}`} aria-hidden="true">{activePanel.imageFile && <PanelArt projectPath={filePath} imageFile={activePanel.imageFile} />}<span className="scene-sun" /><span className="scene-horizon" /><span className="scene-shape scene-shape-one" /><span className="scene-shape scene-shape-two" /><span className="scene-grain" /></div><div className="selected-card-copy"><span className="eyebrow">PANEL {activePanel.label}</span><p>{activePanel.beat}</p></div></div>
+                <div className="inspector-section"><div className="field-heading"><span>Scene picture</span></div><PictureSlot projectPath={filePath} imageFile={activePanel.imageFile} label={`Scene picture for panel ${activePanel.label}`} variant="scene" onChange={(imageFile) => updatePanel(activePanel.id, (panel) => ({ ...panel, imageFile }))} /></div>
                 <div className="inspector-section"><div className="field-heading"><label htmlFor="scene-description">Scene description</label><span>{activePanel.beat.length} characters</span></div><textarea dir="auto" id="scene-description" className="text-field scene-field" value={activePanel.beat} onChange={(event) => updatePanel(activePanel.id, (panel) => ({ ...panel, beat: event.target.value }), `beat:${activePanel.id}`)} rows={4} /><p className="field-help">What does the reader see in this moment?</p></div>
                 <div className="inspector-section dialogue-section"><div className="field-heading"><span>Lettering &amp; dialogue</span><button className="text-link" type="button" onClick={addDialogueLine}>＋ Add line</button></div>{activePanel.dialogue.length === 0 && <p className="empty-dialogue">No dialogue yet. Add a line for speech, narration, or a sound effect.</p>}{activePanel.dialogue.map((line, index) => <div className="dialogue-entry" key={line.id}><div className="dialogue-controls"><label className="speaker-caption" htmlFor={`dialogue-speaker-${index}`}>Speaker</label><input dir="auto" id={`dialogue-speaker-${index}`} className="text-field speaker-input" placeholder="Speaker name (e.g. MAYA)" title="Type the character's name here" value={line.speaker} onChange={(event) => updateDialogueField(line.id, { speaker: event.target.value })} /><label className="sr-only" htmlFor={`dialogue-kind-${index}`}>Line type</label><select id={`dialogue-kind-${index}`} className="text-field" value={line.kind} onChange={(event) => updateDialogueField(line.id, { kind: event.target.value as DialogueLine["kind"] })}><option value="speech">Speech</option><option value="caption">Caption</option><option value="sfx">Sound effect</option></select><button className="text-link" type="button" onClick={() => removeDialogueLine(line.id)} aria-label={`Delete ${line.speaker} line`}>Delete</button></div><label className="sr-only" htmlFor={`dialogue-text-${index}`}>{line.speaker} {line.kind} text</label><textarea dir="auto" id={`dialogue-text-${index}`} className="text-field dialogue-field" placeholder="Write dialogue or a caption…" value={line.text} onChange={(event) => updateDialogue(line.id, event.target.value)} rows={3} /></div>)}<p className="field-help">Text stays editable and separate from your artwork.</p></div>
                 <div className="inspector-section"><div className="field-heading"><label htmlFor="artist-note">Artist's note</label></div><textarea dir="auto" id="artist-note" className="text-field" value={activePanel.artNote} onChange={(event) => updatePanel(activePanel.id, (panel) => ({ ...panel, artNote: event.target.value }), `artnote:${activePanel.id}`)} rows={3} placeholder="Note for the artist" /></div>

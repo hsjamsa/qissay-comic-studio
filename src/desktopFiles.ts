@@ -48,6 +48,46 @@ export async function openProjectFile(): Promise<FileResult<{ path: string; proj
   }
 }
 
+/** Lets the user pick a picture. Returns its full path, or null if cancelled. */
+export async function choosePictureFile(): Promise<string | null> {
+  const picked = await open({
+    multiple: false,
+    directory: false,
+    filters: [{ name: "Picture", extensions: ["png", "jpg", "jpeg", "webp", "gif"] }],
+  });
+  return typeof picked === "string" ? picked : null;
+}
+
+/** Copies a picture into the project's pictures folder. Returns the stored file name. */
+export async function importPicture(projectPath: string, sourcePath: string): Promise<FileResult<string>> {
+  try {
+    const name = await invoke<string>("import_image", { projectPath, sourcePath });
+    return { ok: true, value: name };
+  } catch (error) {
+    return { ok: false, message: messageFrom(error) };
+  }
+}
+
+/** Loads a stored picture as an address the screen can show. */
+export async function readPicture(projectPath: string, fileName: string): Promise<FileResult<string>> {
+  try {
+    const url = await invoke<string>("read_image", { projectPath, fileName });
+    return { ok: true, value: url };
+  } catch (error) {
+    return { ok: false, message: messageFrom(error) };
+  }
+}
+
+/** Copies pictures when a project is saved under a new name. */
+export async function copyPictures(fromProject: string, toProject: string): Promise<FileResult<void>> {
+  try {
+    await invoke("copy_project_assets", { fromProject, toProject });
+    return { ok: true, value: undefined };
+  } catch (error) {
+    return { ok: false, message: messageFrom(error) };
+  }
+}
+
 function safeFileName(title: string): string {
   const cleaned = title.replace(/[\/:*?"<>|\u0000-\u001f]/g, "").trim().slice(0, 80);
   return cleaned || "Untitled comic";
