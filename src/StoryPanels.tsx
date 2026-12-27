@@ -46,11 +46,41 @@ type LocationProps = {
   onChange: (locations: Location[], coalesceKey?: string) => void;
 };
 
-/** Places: a list of saved places; click one to edit it. Add a place, save it, then edit. */
+type PlaceFormProps = {
+  place: Location;
+  projectPath: string | null;
+  onPatch: (patch: Partial<Location>) => void;
+  isNew: boolean;
+};
+
+/** Full place form, used both for a new place and for editing a saved one. */
+function PlaceForm({ place, projectPath, onPatch, isNew }: PlaceFormProps) {
+  return (
+    <div className="character-sheet-top place-detail-body">
+      <PictureSlot
+        projectPath={projectPath}
+        imageFile={place.imageFile}
+        label={`Picture of ${place.name || "this place"}`}
+        variant="scene"
+        onChange={(imageFile) => onPatch({ imageFile })}
+      />
+      <div className="character-sheet-fields">
+        <label className="field-title" htmlFor="place-name">Name</label>
+        <input dir="auto" id="place-name" className="text-field" value={place.name} placeholder="e.g. Lighthouse at dawn" autoFocus={isNew} onChange={(event) => onPatch({ name: event.target.value })} />
+        <label className="field-title" htmlFor="place-look">What it looks like (layout, colours, key objects)</label>
+        <textarea dir="auto" id="place-look" className="text-field" rows={4} value={place.look ?? ""} onChange={(event) => onPatch({ look: event.target.value })} />
+        <label className="field-title" htmlFor="place-mood">Mood and time of day</label>
+        <input dir="auto" id="place-mood" className="text-field" value={place.mood ?? ""} onChange={(event) => onPatch({ mood: event.target.value })} />
+        <label className="field-title" htmlFor="place-notes">Story notes about this place</label>
+        <textarea dir="auto" id="place-notes" className="text-field" rows={4} value={place.description} onChange={(event) => onPatch({ description: event.target.value })} />
+      </div>
+    </div>
+  );
+}
+
+/** Places: a list of saved places. "Add a place" opens the full form; it is saved only when you press Save place. */
 export function LocationsPanel({ locations, projectPath, onChange }: LocationProps) {
-  const [view, setView] = useState<{ kind: "list" } | { kind: "detail"; id: string }>({ kind: "list" });
-  const [newName, setNewName] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [view, setView] = useState<{ kind: "list" } | { kind: "detail"; id: string } | { kind: "new"; draft: Location }>({ kind: "list" });
   const selectedId = view.kind === "detail" ? view.id : null;
   const selected = locations.find((location) => location.id === selectedId);
 
@@ -63,19 +93,33 @@ export function LocationsPanel({ locations, projectPath, onChange }: LocationPro
     onChange(locations.map((location) => (location.id === id ? { ...location, ...patch } : location)), `location:${id}:${field}`);
   }
 
-  function saveNewPlace() {
-    const name = newName.trim();
-    if (!name) return;
-    const location: Location = { id: makeRecordId("location"), name, description: "" };
-    onChange([...locations, location]);
-    setNewName("");
-    setSaving(false);
+  function saveNewPlace(draft: Location) {
+    if (!draft.name.trim()) return;
+    onChange([...locations, { ...draft, name: draft.name.trim() }]);
     setView({ kind: "list" });
   }
 
   function deleteSelected(id: string) {
     onChange(locations.filter((location) => location.id !== id));
     setView({ kind: "list" });
+  }
+
+  if (view.kind === "new") {
+    const draft = view.draft;
+    return (
+      <section className="record-section place-detail" aria-labelledby="place-heading">
+        <div className="record-heading place-detail-heading">
+          <button className="quiet-button" type="button" onClick={() => setView({ kind: "list" })}>‹ All places</button>
+          <span className="field-help">New place</span>
+        </div>
+        <h2 id="place-heading" className="place-detail-title">Add a place</h2>
+        <PlaceForm place={draft} projectPath={projectPath} isNew onPatch={(patch) => setView({ kind: "new", draft: { ...draft, ...patch } })} />
+        <div className="record-actions">
+          <button className="quiet-button" type="button" onClick={() => setView({ kind: "list" })}>Cancel</button>
+          <button className="primary-button" type="button" disabled={!draft.name.trim()} onClick={() => saveNewPlace(draft)}>Save place</button>
+        </div>
+      </section>
+    );
   }
 
   if (view.kind === "detail" && selected) return (
@@ -85,25 +129,7 @@ export function LocationsPanel({ locations, projectPath, onChange }: LocationPro
         <button className="quiet-button" type="button" onClick={() => deleteSelected(selected.id)}>Delete place</button>
       </div>
       <h2 id="place-heading" className="place-detail-title">{selected.name || "Unnamed place"}</h2>
-      <div className="character-sheet-top place-detail-body">
-        <PictureSlot
-          projectPath={projectPath}
-          imageFile={selected.imageFile}
-          label={`Picture of ${selected.name || "this place"}`}
-          variant="scene"
-          onChange={(imageFile) => update(selected.id, { imageFile })}
-        />
-        <div className="character-sheet-fields">
-          <label className="field-title" htmlFor="place-name">Name</label>
-          <input dir="auto" id="place-name" className="text-field" value={selected.name} onChange={(event) => update(selected.id, { name: event.target.value })} />
-          <label className="field-title" htmlFor="place-look">What it looks like (layout, colours, key objects)</label>
-          <textarea dir="auto" id="place-look" className="text-field" rows={4} value={selected.look ?? ""} onChange={(event) => update(selected.id, { look: event.target.value })} />
-          <label className="field-title" htmlFor="place-mood">Mood and time of day</label>
-          <input dir="auto" id="place-mood" className="text-field" value={selected.mood ?? ""} onChange={(event) => update(selected.id, { mood: event.target.value })} />
-          <label className="field-title" htmlFor="place-notes">Story notes about this place</label>
-          <textarea dir="auto" id="place-notes" className="text-field" rows={4} value={selected.description} onChange={(event) => update(selected.id, { description: event.target.value })} />
-        </div>
-      </div>
+      <PlaceForm place={selected} projectPath={projectPath} isNew={false} onPatch={(patch) => update(selected.id, patch)} />
     </section>
   );
 
@@ -111,18 +137,10 @@ export function LocationsPanel({ locations, projectPath, onChange }: LocationPro
     <section className="record-section place-list" aria-labelledby="places-heading">
       <div className="record-heading">
         <h2 id="places-heading">Your places</h2>
-        <button className="primary-button" type="button" onClick={() => { setNewName(""); setSaving(true); }}>＋ Add a place</button>
+        <button className="primary-button" type="button" onClick={() => setView({ kind: "new", draft: { id: makeRecordId("location"), name: "", description: "" } })}>＋ Add a place</button>
       </div>
       <p className="field-help">Places you use in the story. Add a place, then click it to edit its picture and notes.</p>
-      {saving && <div className="place-new-form" role="group" aria-label="Add a new place">
-        <label className="field-title" htmlFor="new-place-name">Place name</label>
-        <input dir="auto" id="new-place-name" className="text-field" value={newName} onChange={(event) => setNewName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && newName.trim()) saveNewPlace(); if (event.key === "Escape") setSaving(false); }} placeholder="e.g. Lighthouse at dawn" autoFocus />
-        <div className="record-actions">
-          <button className="quiet-button" type="button" onClick={() => setSaving(false)}>Cancel</button>
-          <button className="primary-button" type="button" disabled={!newName.trim()} onClick={saveNewPlace}>Save place</button>
-        </div>
-      </div>}
-      {locations.length === 0 && !saving && <p className="empty-dialogue">No places yet. Add the first one above.</p>}
+      {locations.length === 0 && <p className="empty-dialogue">No places yet. Add the first one above.</p>}
       {locations.length > 0 && <ul className="place-row-list" aria-label="Saved places">
         {locations.map((location) => (
           <li key={location.id}>
