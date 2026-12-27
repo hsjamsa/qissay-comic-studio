@@ -282,3 +282,5 @@ h1, h2, h3, p { margin-top: 0; }
 .text-field, .project-title-input, textarea, input[dir="auto"] { font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Arial, sans-serif; line-height: 1.7; }
 .mini-balloon, .panel-caption { font-family: 'Noto Nastaliq Urdu', Georgia, 'Times New Roman', serif; line-height: 1.7; }
 [dir="auto"] { unicode-bidi: plaintext; }
+.project-title-input { padding: 8px 0 12px; line-height: 2; min-height: 40px; }
+.mini-balloon { white-space: pre-line; }

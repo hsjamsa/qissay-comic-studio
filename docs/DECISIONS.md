@@ -100,7 +100,7 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 ## ADR-0014 — Autosave after the first file save or open
 
 - Owner-specified priority order (direct): autosave to the project file first, then undo, then the remaining comic-making tools, then publishing to GitHub.
-- Decision (routine product/technical choice under ADR-0010): once a project has been saved with **Save as…** or opened with **Open file**, later edits save automatically to that same file after a short pause (800 ms). Before any file is chosen, the status reads "Not saved to a file yet" and nothing is written to disk. Opening a different file waits for any unsaved change to finish saving first.
+- Decision (routine product/technical choice under ADR-0010): once a project has been saved with **Save** (first time) or opened with **Open file**, later edits save automatically to that same file after a short pause (800 ms). Before any file is chosen, the status reads "Not saved to a file yet" and nothing is written to disk. Opening a different file waits for any unsaved change to finish saving first.
 - The same safe write path is used as manual saving, so every autosave keeps the previous version as a `.bak` backup next to the project file. Writes run one at a time so an older version can never overwrite a newer one. Manual **Save to file** and **Save as…** still write immediately.
 - Closing the window: if a file is chosen and changes are still waiting to be written, the app tries to save first and keeps the window open with a clear message if that fails. If no file has ever been chosen, the app asks for confirmation before closing so work is not lost silently. The browser demo cannot save to files and keeps a draft in the browser only (it warns before leaving the page if a file is attached and unsaved).
 - The browser `localStorage` draft stays as a secondary convenience copy only; the project file is the real save on desktop. No project schema change.
@@ -165,3 +165,12 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Font stack order matters: the Urdu font must come first, because Arial and Segoe UI also contain Arabic-script letters and would otherwise be used instead.
 - Limits: panel order stays top-to-bottom (vertical scroll), not right-to-left page turning. Page numbers, labels and menus stay in English. Urdu numerals are not converted.
 - Tests: `src/urdu.test.mjs` (Urdu title, page title, speaker and dialogue survive save and load). Visual check of the font in a preview page. Owner test still needed.
+
+## ADR-0017 — One Save button; line breaks in balloons; title box height
+
+- Status: provisional (assistant decision under ADR-0010; owner to test).
+- Decision: the desktop toolbar has **Save** and **Save as…** only. **Save** writes to the current project file and asks for a location only the first time (it then also switches autosave on). **Save as…** saves a copy to a new location and makes that copy the current file. "Save to file" was renamed to **Save**.
+- Why: the owner reported that "Save to file" and "Save as…" looked like duplicates and that there was no plain Save button. Both previously opened the location window, so the difference was invisible. Autosave stays off until a file exists, because the app must not pick a folder on the user's computer without being asked; the first **Save** is the step that chooses it.
+- Speech balloons and the reading preview keep the line breaks typed with Enter (CSS `white-space: pre-line`), so a balloon with an Urdu line and an English line shows both rows.
+- The project title box gets more height and line spacing so Urdu Nastaliq letters with descenders are no longer clipped at the bottom.
+- Tests: existing 43 checks still pass; typecheck clean. Visual check of balloon rows and title box done in a browser preview; owner test in the desktop app still needed.

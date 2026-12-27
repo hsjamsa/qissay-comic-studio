@@ -4,6 +4,11 @@ Changes that matter to the owner are recorded here. This project has not made a 
 
 ## Unreleased
 
+- Simplified saving: the toolbar now has **Save** (writes to the current file, asks for a location only the first time, and switches on autosave) and **Save as…** (saves a copy elsewhere). The old "Save to file" button was the confusing duplicate.
+- Speech balloons and the reading preview now keep line breaks typed with Enter, so an Urdu line and an English line show as two rows.
+- The project title box is taller so Urdu Nastaliq letters are no longer clipped at the bottom.
+
+
 - Added Urdu (right-to-left) support: text boxes and balloons detect direction automatically, with the bundled Noto Nastaliq Urdu font (OFL-1.1).
 - Added comic tools: duplicate, delete, and move panels and pages (page move/duplicate/delete row above the page; panel duplicate/delete in the inspector); page titles are editable; dialogue lines can be renamed, changed between speech/caption/sound effect, and deleted; panels have tone and shape pickers; the artist's note is now an inline box. Limits: 500 pages per project, 100 panels per page. The last page cannot be deleted. Everything can be undone with Ctrl+Z.
 

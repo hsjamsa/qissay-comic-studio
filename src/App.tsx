@@ -120,7 +120,7 @@ function App() {
           return;
         }
       }
-    } else if (!window.confirm("Open a project file? The project on screen will be replaced. Use Save to file first if you want to keep it.")) {
+    } else if (!window.confirm("Open a project file? The project on screen will be replaced. Use Save first if you want to keep it.")) {
       return;
     }
     const result = await openProjectFile();
@@ -179,7 +179,7 @@ function App() {
     void appWindow.onCloseRequested(async (event) => {
       autosave.notify(projectRef.current);
       if (!autosave.hasTarget()) {
-        if (!window.confirm("Close Qissay? This project has not been saved to a file yet. Choose Cancel to go back and use Save to file.")) {
+        if (!window.confirm("Close Qissay? This project has not been saved to a file yet. Choose Cancel to go back and use Save.")) {
           event.preventDefault();
         }
         return;
@@ -418,7 +418,7 @@ function App() {
   const statusDetail = saveStatus.status === "error"
     ? saveStatus.message || "The project file could not be saved."
     : saveStatus.status === "off"
-      ? (desktop ? "Not saved to a file yet. Use Save to file to choose where this project is stored on your computer." : "This browser demo keeps a draft in this browser only. Saving to a project file is available in the desktop app.")
+      ? (desktop ? "Not saved to a file yet. Use Save to choose where this project is stored on your computer." : "This browser demo keeps a draft in this browser only. Saving to a project file is available in the desktop app.")
       : saveStatus.status === "saving"
         ? "Writing your latest changes to the project file."
         : filePath
@@ -478,7 +478,7 @@ function App() {
               </div>
               <div className="page-actions">
                 {desktop && <button className="quiet-button" type="button" onClick={openFromFile}>Open file</button>}
-                {desktop && <button className="quiet-button" type="button" onClick={() => saveToFile(false)}>Save to file</button>}
+                {desktop && <button className="quiet-button" type="button" onClick={() => saveToFile(false)}>Save</button>}
                 {desktop && <button className="quiet-button" type="button" onClick={() => saveToFile(true)}>Save as…</button>}
                 <button className="quiet-button" type="button" onClick={() => setPreviewOpen(true)}>▷ <span>Preview</span></button>
                 <button className="primary-button" type="button" onClick={addPage}>＋ <span>New page</span></button>

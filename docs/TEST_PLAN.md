@@ -42,8 +42,8 @@ At initial setup, Node.js and npm are installed. Rust/Cargo were not detected. T
 
 Run `npm run desktop:dev` (developer) or install the Qissay installer.
 
-1. Click **Save as…**, choose a folder, and save. Expect a `.json` file in that folder and a message naming it.
-2. Edit a panel's dialogue, click **Save to file**. Expect the same file to update and a `.bak` file to appear with the previous version.
+1. Click **Save**, choose a folder, and save. Expect a `.json` file in that folder and a message naming it. Click **Save** again: expect no location window and the same file to update.
+2. Edit a panel's dialogue, click **Save**. Expect the same file to update and a `.bak` file to appear with the previous version.
 3. Click **Open file**, confirm, and pick the file. Expect the project to load with your last edits.
 4. Pick a non-project `.json` or a `.txt` file in **Open file**. Expect a clear message and no change to the project on screen.
 5. Cancel the Save and Open windows. Expect no change and no error.
@@ -59,7 +59,7 @@ Steps 1, 2, 3, and 5 passed in the owner's words ("all tests completed"). Step 4
 Use the desktop app.
 
 1. On a fresh app, look at the top-right save label: expect **Not saved to a file yet**. Close the window: expect a question asking whether to close, because the project is not in a file. Choose Cancel.
-2. Click **Save as…**, choose a folder, and save. Expect the label to read **Saved to** and the file name.
+2. Click **Save**, choose a folder, and save. Expect the label to read **Saved to** and the file name.
 3. Edit a scene description. Wait a second or two. Expect **Saving…** then **Saved to** and the file name. Open the same file with **Open file**: expect the edit to be there, and a `.bak` file to sit next to it.
 4. Change a dialogue line and immediately close the window. Expect the window to close without a prompt, and the file to contain the change when reopened.
 5. Reopen the app, open your project file, make an edit, wait for **Saved**, then close. Expect no prompt and no lost edit.

@@ -13,7 +13,7 @@ It is meant to help you keep a comic's idea, characters, script, page plan, artw
 - Lets you add dialogue lines, panels, and pages, and switch pages using the page tabs.
 - Lets you move panel selection with the left and right arrow keys when focus is not inside a text or form field.
 - Attempts to save project text in the current browser on this device and shows a save state.
-- Desktop app only: **Save as…** and **Open file** work with real project files on your computer. After the first save or open, edits save automatically to that same file, and each save keeps the previous version as a `.bak` backup.
+- Desktop app only: **Save**, **Save as…** and **Open file** work with real project files on your computer. **Save** writes to your current file (it asks where to put it the first time); **Save as…** saves a copy somewhere else. After the first save or open, edits save automatically to that same file, and each save keeps the previous version as a `.bak` backup.
 - Closing the desktop app asks first if the project was never saved to a file, and saves any waiting changes before closing.
 - Shows the first dialogue line as a sample balloon in the storyboard; all dialogue lines remain editable in the panel details.
 - Uses original placeholder scene illustrations; they are not uploaded images and cannot be changed yet.
@@ -39,7 +39,7 @@ In the desktop app, work is kept in a project file in a folder you choose. After
 5. Use the left/right arrow keys to move panel focus when not typing in a form field.
 6. Add a panel or page, then use page tabs to switch between pages.
 7. Use the Story and Characters buttons to add notes and characters.
-8. In the desktop app, click **Save as…**, pick a folder, then edit something and watch the top-right label change from **Not saved to a file yet** to **Saving…** and then **Saved to** your file name. Close and reopen the app, use **Open file**, and check your edit is there.
+8. In the desktop app, click **Save**, pick a folder, then edit something and watch the top-right label change from **Not saved to a file yet** to **Saving…** and then **Saved to** your file name. Close and reopen the app, use **Open file**, and check your edit is there.
 
 You do not need to read code or install development tools to review a built preview. Tell us what was confusing, what felt useful, and what you expected to happen. Please use fictional test details until reliable backup is implemented.
 
