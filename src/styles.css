@@ -240,7 +240,19 @@ h1, h2, h3, p { margin-top: 0; }
 }
 
 /* Story notes and characters */
-.record-view { display: flex; flex-direction: column; gap: 16px; max-width: 680px; width: 100%; margin: 0 auto; padding: 24px 0; }
+.record-view { display: flex; flex-direction: column; gap: 16px; max-width: 680px; width: 100%; margin: 0 auto; padding: 24px 0; flex: 1; min-height: 0; overflow-y: auto; }
+.place-row-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.place-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #e2e0d8; border-radius: 8px; background: #fffefa; color: #1f2420; text-align: left; cursor: pointer; font: inherit; }
+.place-row:hover { border-color: #607866; background: #f6f8f3; }
+.place-row:focus-visible { outline: 2px solid #607866; outline-offset: 2px; }
+.place-row-mark { font-size: 18px; color: #607866; }
+.place-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.place-row-name { font-weight: 700; font-size: 14px; }
+.place-row-mood { font-size: 12px; color: #5b5f57; }
+.place-row-chevron { font-size: 20px; color: #8a8e85; }
+.place-new-form { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px dashed #607866; border-radius: 8px; background: #fffefa; }
+.place-detail-heading { justify-content: space-between; }
+.place-detail-title { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 24px; margin: 0; }
 .record-section { display: flex; flex-direction: column; gap: 12px; }
 .record-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .record-heading h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 24px; }
