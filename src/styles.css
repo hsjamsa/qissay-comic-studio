@@ -285,3 +285,4 @@ h1, h2, h3, p { margin-top: 0; }
 .project-title-input { padding: 8px 0 12px; line-height: 2; min-height: 40px; }
 .mini-balloon { white-space: pre-line; }
 .page-title-input { line-height: 2.1; padding: .1em 0 .3em; min-height: 1.9em; }
+input[dir="auto"].project-title-input, input[dir="auto"].page-title-input, input[dir="auto"].speaker-input { line-height: 2.5; min-height: 2.6em; padding-top: .25em; padding-bottom: .6em; height: auto; }
