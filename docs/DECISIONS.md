@@ -197,3 +197,12 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Decision: the Story tab has an ordered outline of beats (title and summary). A scene can link to one beat with an optional field, shown as a dropdown in the panel details. The link is optional, so older projects keep working.
 - Why: writers plan by story beats first and then draw the scenes; linking keeps the outline and the pages in step. Stored in the project file, no cloud, no cost.
 - Next: show, on the outline, which scenes cover each beat, and warn when a beat has no scene (part of the Review step).
+
+## ADR-0021 — Review screen: advisory checks, no automatic fixes
+
+- Status: decided by the assistant under the standing decision rule (ADR-0010); plain-language note to the owner.
+- Decision: a **Review** tab shows a summary (pages, scenes, scenes with a picture, dialogue lines, words, characters, places, beats, beats with a scene) and two lists. **Needs attention** holds likely gaps (a beat with no scene, a scene linked to a deleted beat, an empty page, speech with no speaker, an unnamed character or place). **Worth a look** holds suggestions (an empty scene description, an empty line, a speaker not in Characters). Each item has a **Go to** button that opens where it is fixed.
+- The checks never change the story. They are computed from the project each time the tab is opened and are not saved.
+- Why: the owner is not technical and needs to see gaps without the app making changes on their behalf. Keeping warnings separate from suggestions avoids alarm over normal draft work.
+- Trade-offs: a speaker name is matched to Characters ignoring case and extra spaces; other spellings are only suggested. No automatic fixes.
+- Tests: 8 unit tests in `src/review.test.mjs`; browser check of counts and "Go to" (PANEL 04 reached).

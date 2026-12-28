@@ -40,6 +40,10 @@ The **Places** tab holds locations: a name, a picture, what it looks like, its m
 
 The **Story** tab has a list of **Story notes** and a list of **Story outline** beats. Click one to open its details. Use **Add beat** to create a beat, give it a title and say what happens, and use the **▲ Up** / **▼ Down** buttons beside each beat in the list to reorder them. The numbers update straight away. In the Pages tab, select a panel and choose its beat in **Story beat** in the panel details.
 
+## Review
+
+The **Review** tab (the ✓ button in the left bar) counts what is in your story and points out gaps. **Needs attention** lists likely problems, such as a beat with no scene or speech with no speaker. **Worth a look** lists suggestions, such as a scene with no description or a speaker who is not in Characters yet. Press **Go to** beside an item to open the place where it can be fixed. Review never changes your story; you decide what to do.
+
 ## Where work is kept
 
 In the desktop app, work is kept in a project file in a folder you choose. After you save or open a file once, later edits save to it automatically; the previous version is kept as a `.bak` backup next to it. The browser version keeps a draft in the browser only, which is **not a backup** and can be lost by clearing browser data or changing computers. A save error means the latest edit may not have been stored; copy important text somewhere safe before closing.

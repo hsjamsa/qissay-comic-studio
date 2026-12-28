@@ -10,9 +10,12 @@ import { loadProject, saveProject } from "./storage";
 import { chooseSaveLocation, copyPictures, isDesktopApp, openProjectFile, writeProjectToPath } from "./desktopFiles";
 import { PanelArt, PictureSlot } from "./PictureSlot";
 import { CharactersPanel, LocationsPanel, StoryPanel } from "./StoryPanels";
+import { ReviewPanel } from "./ReviewPanel";
+import { reviewProject } from "./review";
+import type { ReviewTarget } from "./review";
 import type { ComicPage, ComicPanel, ComicProject, DialogueLine } from "./types";
 
-const sections = ["Story", "Pages", "Characters", "Places"] as const;
+const sections = ["Story", "Pages", "Characters", "Places", "Review"] as const;
 type Section = (typeof sections)[number];
 
 function makeId(prefix: string) {
@@ -329,6 +332,16 @@ function App() {
     setNotice("A dialogue line was added to this panel.");
   }
 
+  const reviewResult = useMemo(() => reviewProject(project), [project]);
+
+  function goToReviewItem(target: ReviewTarget) {
+    setActiveSection(target.section);
+    if (target.pageId) {
+      setActivePageId(target.pageId);
+      setActivePanelId(target.panelId ?? project.pages.find((page) => page.id === target.pageId)?.panels[0]?.id ?? "");
+    }
+  }
+
   function selectPage(page: ComicPage) {
     setActivePageId(page.id);
     setActivePanelId(page.panels[0]?.id ?? "");
@@ -445,7 +458,7 @@ function App() {
             aria-current={activeSection === section ? "page" : undefined}
             onClick={() => setActiveSection(section)}
           >
-            <span className="rail-icon" aria-hidden="true">{section === "Story" ? "✳" : section === "Pages" ? "▤" : section === "Characters" ? "◉" : "⌂"}</span>
+            <span className="rail-icon" aria-hidden="true">{section === "Story" ? "✳" : section === "Pages" ? "▤" : section === "Characters" ? "◉" : section === "Places" ? "⌂" : "✓"}</span>
             <span>{section}</span>
           </button>
         ))}
@@ -481,7 +494,7 @@ function App() {
             <div className="page-header">
               <div>
                 <div className="eyebrow">{project.subtitle}</div>
-                {activeSection === "Pages" && activePage ? <label className="sr-only" htmlFor="page-title">Page title</label> : null}<h1 id="page-heading">{activeSection === "Pages" && activePage ? <input dir="auto" id="page-title" className="page-title-input" value={activePage.title} onChange={(event) => updatePageMeta(activePage.id, { title: event.target.value })} /> : activeSection === "Story" ? "Story overview" : activeSection === "Pages" ? "New page" : activeSection === "Places" ? "Places" : "Characters"}</h1>
+                {activeSection === "Pages" && activePage ? <label className="sr-only" htmlFor="page-title">Page title</label> : null}<h1 id="page-heading">{activeSection === "Pages" && activePage ? <input dir="auto" id="page-title" className="page-title-input" value={activePage.title} onChange={(event) => updatePageMeta(activePage.id, { title: event.target.value })} /> : activeSection === "Story" ? "Story overview" : activeSection === "Pages" ? "New page" : activeSection === "Places" ? "Places" : activeSection === "Review" ? "Review" : "Characters"}</h1>
               </div>
               <div className="page-actions">
                 {desktop && <button className="quiet-button" type="button" onClick={openFromFile}>Open file</button>}
@@ -553,6 +566,8 @@ function App() {
               <div className="record-view">
                 {activeSection === "Story" ? (
                   <StoryPanel notes={project.notes ?? []} onChangeNotes={(notes, coalesceKey) => commitProject((current) => ({ ...current, notes, updatedAt: new Date().toISOString() }), coalesceKey)} beats={project.beats ?? []} onChangeBeats={(beats, coalesceKey) => commitProject((current) => ({ ...current, beats, updatedAt: new Date().toISOString() }), coalesceKey)} />
+                ) : activeSection === "Review" ? (
+                  <ReviewPanel result={reviewResult} onGoTo={goToReviewItem} />
                 ) : activeSection === "Places" ? (
                   <LocationsPanel locations={project.locations ?? []} projectPath={filePath} onChange={(locations, coalesceKey) => commitProject((current) => ({ ...current, locations, updatedAt: new Date().toISOString() }), coalesceKey)} />
                 ) : (

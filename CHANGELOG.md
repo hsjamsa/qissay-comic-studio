@@ -4,6 +4,7 @@ Changes that matter to the owner are recorded here. This project has not made a 
 
 ## Unreleased
 
+- Added a **Review** tab: a summary of the project, a **Needs attention** list (likely gaps) and a **Worth a look** list (suggestions). Each item has a **Go to** button. The checks never change your story.
 - Story tab now lists story notes and outline beats; click one to open its details (same pattern as Places).
 - Added a **Story outline** on the Story tab: numbered beats (title and what happens) that you can reorder. Each scene's panel details has a **Story beat** dropdown to link it to a beat.
 - Added **Places**: locations for the story with a picture, look, mood and notes, saved with the project and kept in the same format as characters.
