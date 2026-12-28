@@ -214,3 +214,11 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Why: a single file is easy to copy to a USB drive or cloud folder the owner already uses, and the user keeps control of it (no Qissay service). Checking before writing protects against a damaged or foreign file wiping work.
 - Trade-offs: backups are larger than the project file because pictures are included (limit 512 MB). Older backups are not versioned beyond the marker; a future format change needs a new version number.
 - Tests: 3 Rust tests (base64 round trip, backup round trip with pictures, refusal of damaged, foreign and unsafe backups); owner walkthrough pending.
+
+## ADR-0023 — Webtoon image export (PNG parts)
+
+- Status: decided by the assistant under ADR-0010; plain-language note to the owner.
+- Decision: **Export webtoon…** writes the comic as PNG files, 940 px wide, one column in reading order. Each scene shows its page and panel label, its picture (if any), its beat text, and its dialogue (speaker names on speech lines). Output is split into parts of about 1400 px high, never splitting a scene. Files are named "<title> - part N of M.png". Existing files are never replaced. Urdu text is right-aligned.
+- Why: the vertical webtoon format (ADR-0004) is read on phones at this width. PNG is accepted by webtoon upload sites and needs no new library.
+- Not included yet: PDF (needs a new library, which needs owner approval), print pages (step 5), and fonts beyond the system default for English text. Urdu text uses the system font, so it may look different on other computers.
+- Tests: 4 layout unit tests, 1 Rust test for the export refusals; a browser check of canvas text. Owner walkthrough pending.

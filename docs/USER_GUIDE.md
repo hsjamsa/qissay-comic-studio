@@ -44,6 +44,10 @@ The **Story** tab has a list of **Story notes** and a list of **Story outline** 
 
 Use **Back up…** to make one file with your story and all its pictures. Keep it somewhere safe, such as a USB drive. Use **Restore from backup…** to create a new project from that file. Restoring never replaces your current project or any existing file; choose a new name when asked.
 
+## Export a webtoon
+
+Click **Export webtoon…**, pick a folder, and the comic is saved as PNG parts (for example "My comic - part 1 of 2.png"). Long comics are split into several parts. Files that already exist are not replaced; choose a new folder or rename the old files first.
+
 ## Review
 
 The **Review** tab (the ✓ button in the left bar) counts what is in your story and points out gaps. **Needs attention** lists likely problems, such as a beat with no scene or speech with no speaker. **Worth a look** lists suggestions, such as a scene with no description or a speaker who is not in Characters yet. Press **Go to** beside an item to open the place where it can be fixed. Review never changes your story; you decide what to do.

@@ -7,7 +7,8 @@ import { History } from "./history";
 import { initialProject } from "./initialProject";
 import { adjacentPanelId, deleteDialogueLine, deletePageFromProject, deletePanelFromPage, duplicatePageInProject, duplicatePanelOnPage, MAX_PAGES, MAX_PANELS_PER_PAGE, movePageInProject, movePanelOnPage, readingOrder } from "./comicOperations";
 import { loadProject, saveProject } from "./storage";
-import { chooseBackupLocation, chooseBackupToRestore, chooseRestoreLocation, chooseSaveLocation, copyPictures, createBackup, isDesktopApp, openProjectFile, restoreBackupTo, writeProjectToPath } from "./desktopFiles";
+import { chooseBackupLocation, chooseBackupToRestore, chooseExportFolder, chooseRestoreLocation, chooseSaveLocation, copyPictures, createBackup, isDesktopApp, openProjectFile, restoreBackupTo, writeProjectToPath } from "./desktopFiles";
+import { exportWebtoonParts } from "./webtoonExport";
 import { PanelArt, PictureSlot } from "./PictureSlot";
 import { CharactersPanel, LocationsPanel, StoryPanel } from "./StoryPanels";
 import { ReviewPanel } from "./ReviewPanel";
@@ -135,6 +136,29 @@ function App() {
     if (!backupPath) return;
     const result = await createBackup(projectPath, backupPath, projectRef.current);
     setNotice(result.ok ? `Backup saved to ${fileName(backupPath)}. It holds the story and all pictures.` : result.message);
+  }
+
+  async function exportWebtoon() {
+    const projectPath = autosave.targetPath;
+    if (!projectPath) {
+      setNotice("Save the project to a file first, then export.");
+      return;
+    }
+    const flushed = await autosave.flush();
+    if (!flushed.ok) {
+      setNotice(`Could not save the project before exporting. ${flushed.message}`);
+      return;
+    }
+    const folder = await chooseExportFolder();
+    if (!folder) return;
+    setNotice("Exporting webtoon parts…");
+    const result = await exportWebtoonParts(projectRef.current, projectPath, folder);
+    if (!result.ok) {
+      setNotice(result.message);
+      return;
+    }
+    const warning = result.warnings.length ? ` ${result.warnings.join(" ")}` : "";
+    setNotice(`Exported ${result.files.length} webtoon ${result.files.length === 1 ? "part" : "parts"} to the folder you chose.${warning}`);
   }
 
   async function restoreFromBackup() {
@@ -534,6 +558,7 @@ function App() {
                 {desktop && <button className="quiet-button" type="button" onClick={openFromFile}>Open file</button>}
                 {desktop && <button className="quiet-button" type="button" onClick={() => saveToFile(false)}>Save</button>}
                 {desktop && <button className="quiet-button" type="button" onClick={() => saveToFile(true)}>Save as…</button>}
+                {desktop && <button className="quiet-button" type="button" onClick={exportWebtoon}>Export webtoon…</button>}
                 {desktop && <button className="quiet-button" type="button" onClick={backUpProject}>Back up…</button>}
                 {desktop && <button className="quiet-button" type="button" onClick={restoreFromBackup}>Restore from backup…</button>}
                 <button className="quiet-button" type="button" onClick={() => setPreviewOpen(true)}>▷ <span>Preview</span></button>

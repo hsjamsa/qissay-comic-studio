@@ -110,6 +110,13 @@ Owner walkthrough, not yet done: add/duplicate/delete a panel and page; rename a
 4. Click **Open file** and open the restored file. Confirm the title, story and pictures are there.
 5. Repeat step 3 and choose the same name as an existing file. Expect a refusal and no overwrite.
 
+## Webtoon export (owner walkthrough, pending)
+
+1. Save the project, add a picture to a panel and some dialogue.
+2. Click **Export webtoon…** and choose an empty folder.
+3. Open the PNG files. Expect the scenes in order, the picture, the text, and Urdu lines right-aligned.
+4. Click **Export webtoon…** again and choose the same folder. Expect a refusal and no replaced files.
+
 ## Urdu support (owner walkthrough, pending)
 
 1. Open Qissay. In the project title, type `میری کہانی`. Expected: Urdu appears right-aligned, correctly joined, in the Nastaliq style.

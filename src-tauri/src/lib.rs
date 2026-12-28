@@ -246,6 +246,37 @@ fn restore_backup_to(backup_path: String, project_path: String) -> Result<(), St
   Ok(())
 }
 
+/// Largest exported image part we will write (a 940 px wide part is far smaller than this).
+const MAX_EXPORT_BYTES: usize = 20 * 1024 * 1024;
+
+/// Saves one exported webtoon part as a PNG. Only `.png` names are accepted and an existing file is never replaced.
+#[tauri::command]
+fn save_export_png(path: String, data_base64: String) -> Result<(), String> {
+  if path.is_empty() || path.len() > 1024 || path.contains(' ') {
+    return Err("That file location is not valid.".into());
+  }
+  let target = PathBuf::from(&path);
+  if !target.is_absolute() {
+    return Err("Choose the file from the Save window.".into());
+  }
+  let is_png = target.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("png")).unwrap_or(false);
+  if !is_png {
+    return Err("Exported parts must be PNG files.".into());
+  }
+  if target.exists() {
+    return Err("A file with that name already exists. Choose a new name, so nothing is overwritten.".into());
+  }
+  let parent = target.parent().ok_or_else(|| "That folder is not valid.".to_string())?;
+  if !parent.is_dir() {
+    return Err("The folder for this file no longer exists.".into());
+  }
+  let bytes = base64_decode(&data_base64).ok_or_else(|| "The image could not be prepared.".to_string())?;
+  if bytes.len() > MAX_EXPORT_BYTES || !matches_image_signature(&bytes, "png") {
+    return Err("The image could not be saved.".into());
+  }
+  fs::write(&target, &bytes).map_err(|_| "The image could not be written.".to_string())
+}
+
 /// Largest picture we will copy, read or send to the screen.
 const MAX_IMAGE_BYTES: u64 = 10 * 1024 * 1024;
 
@@ -392,7 +423,7 @@ fn copy_project_assets(from_project: String, to_project: String) -> Result<(), S
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_dialog::init())
-    .invoke_handler(tauri::generate_handler![read_project_file, write_project_file, import_image, read_image, copy_project_assets, create_backup, read_backup_file, restore_backup_to])
+    .invoke_handler(tauri::generate_handler![read_project_file, write_project_file, import_image, read_image, copy_project_assets, create_backup, read_backup_file, restore_backup_to, save_export_png])
     .run(tauri::generate_context!())
     .expect("error while running the Qissay desktop app");
 }
@@ -457,6 +488,19 @@ mod tests {
     let copy_str = copy_dir.join("new.json").to_str().unwrap().to_string();
     copy_project_assets(project_str.clone(), copy_str.clone()).unwrap();
     assert!(read_image(copy_str, name).is_ok());
+  }
+
+  #[test]
+  fn export_png_refuses_bad_names_and_overwrites() {
+    let dir = temp_dir("export");
+    let png = base64_encode(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]);
+    let good = dir.join("part 1.png").to_str().unwrap().to_string();
+    assert!(save_export_png(dir.join("a.json").to_str().unwrap().into(), png.clone()).is_err());
+    assert!(save_export_png("relative.png".into(), png.clone()).is_err());
+    assert!(save_export_png(good.clone(), "!!!".into()).is_err());
+    assert!(save_export_png(good.clone(), base64_encode(b"not a png")).is_err());
+    assert!(save_export_png(good.clone(), png.clone()).is_ok());
+    assert!(save_export_png(good, png).is_err());
   }
 
   #[test]

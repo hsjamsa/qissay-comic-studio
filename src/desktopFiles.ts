@@ -154,3 +154,21 @@ function safeFileName(title: string): string {
 function messageFrom(error: unknown): string {
   return typeof error === "string" ? error : "The file could not be handled. Your existing file is unchanged.";
 }
+
+/** Saves one exported webtoon part as a PNG. Refuses to overwrite. Returns the saved path. */
+export async function saveExportPart(path: string, pngBytes: Uint8Array): Promise<FileResult<string>> {
+  try {
+    let binary = "";
+    for (let i = 0; i < pngBytes.length; i += 0x8000) binary += String.fromCharCode(...pngBytes.subarray(i, i + 0x8000));
+    await invoke("save_export_png", { path, dataBase64: btoa(binary) });
+    return { ok: true, value: path };
+  } catch (error) {
+    return { ok: false, message: messageFrom(error) };
+  }
+}
+
+/** Asks where to save the webtoon export. Returns a folder path, or null if cancelled. */
+export async function chooseExportFolder(): Promise<string | null> {
+  const folder = await open({ directory: true, multiple: false });
+  return typeof folder === "string" ? folder : null;
+}
