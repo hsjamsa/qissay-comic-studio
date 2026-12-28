@@ -54,6 +54,14 @@ fn write_project_file(path: String, contents: String) -> Result<(), String> {
   if contents.len() > MAX_PROJECT_BYTES {
     return Err("This project is too large to save safely.".into());
   }
+  write_text_atomic(&path, &contents, MAX_PROJECT_BYTES)
+}
+
+/// Shared safe writer: temporary file first, previous version kept as `.bak`, then swap in.
+fn write_text_atomic(path: &Path, contents: &str, max_bytes: usize) -> Result<(), String> {
+  if contents.len() > max_bytes {
+    return Err("This file is too large to save safely.".into());
+  }
   let parent: &Path = path.parent().ok_or_else(|| "That folder is not valid.".to_string())?;
   if !parent.is_dir() {
     return Err("The folder for this file no longer exists.".into());
@@ -74,6 +82,167 @@ fn write_project_file(path: String, contents: String) -> Result<(), String> {
     let _ = fs::remove_file(&temp_path);
     "The file could not be saved. Your previous version is unchanged.".to_string()
   })?;
+  Ok(())
+}
+
+/// Largest backup file we will create or read (project plus all pictures).
+const MAX_BACKUP_BYTES: u64 = 512 * 1024 * 1024;
+/// Version marker stored in every backup file. Restore refuses anything else.
+const BACKUP_FORMAT: u64 = 1;
+
+fn base64_decode(input: &str) -> Option<Vec<u8>> {
+  let bytes = input.as_bytes();
+  if bytes.len() % 4 != 0 {
+    return None;
+  }
+  let value = |c: u8| -> Option<u32> {
+    match c {
+      b'A'..=b'Z' => Some((c - b'A') as u32),
+      b'a'..=b'z' => Some((c - b'a' + 26) as u32),
+      b'0'..=b'9' => Some((c - b'0' + 52) as u32),
+      b'+' => Some(62),
+      b'/' => Some(63),
+      _ => None,
+    }
+  };
+  let mut out = Vec::with_capacity(bytes.len() / 4 * 3);
+  for (index, chunk) in bytes.chunks(4).enumerate() {
+    let last = index == bytes.len() / 4 - 1;
+    let pad = chunk.iter().rev().take_while(|&&c| c == b'=').count();
+    if pad > 2 || (pad > 0 && !last) {
+      return None;
+    }
+    let mut n: u32 = 0;
+    for &c in &chunk[..4 - pad] {
+      n = (n << 6) | value(c)?;
+    }
+    n <<= 6 * pad as u32;
+    out.push((n >> 16) as u8);
+    if pad < 2 {
+      out.push((n >> 8) as u8);
+    }
+    if pad < 1 {
+      out.push(n as u8);
+    }
+  }
+  Some(out)
+}
+
+/// Writes one backup file: the project text plus every valid picture from the project's `.assets` folder.
+#[tauri::command]
+fn create_backup(project_path: String, backup_path: String, contents: String) -> Result<(), String> {
+  let project = validate_project_path(&project_path)?;
+  let backup = validate_project_path(&backup_path)?;
+  if backup == project {
+    return Err("Choose a different file name for the backup, so the project is not replaced.".into());
+  }
+  let project_value: serde_json::Value = serde_json::from_str(&contents).map_err(|_| "The project could not be read, so no backup was made.".to_string())?;
+  let mut pictures = Vec::new();
+  let dir = assets_dir_for(&project)?;
+  if dir.is_dir() {
+    let entries = fs::read_dir(&dir).map_err(|_| "The pictures could not be read.".to_string())?;
+    for entry in entries {
+      let entry = entry.map_err(|_| "The pictures could not be read.".to_string())?;
+      let name = entry.file_name().to_string_lossy().to_string();
+      if !is_safe_asset_name(&name) || !entry.path().is_file() {
+        continue;
+      }
+      let bytes = fs::read(entry.path()).map_err(|_| "A picture could not be read, so no backup was made.".to_string())?;
+      let kind = image_kind(&name).unwrap_or("png");
+      if !matches_image_signature(&bytes, kind) {
+        continue;
+      }
+      pictures.push(serde_json::json!({ "name": name, "data": base64_encode(&bytes) }));
+    }
+  }
+  let backup_value = serde_json::json!({
+    "qissayBackup": BACKUP_FORMAT,
+    "createdAt": now_seconds(),
+    "project": project_value,
+    "pictures": pictures,
+  });
+  let text = serde_json::to_string(&backup_value).map_err(|_| "The backup could not be built.".to_string())?;
+  if text.len() as u64 > MAX_BACKUP_BYTES {
+    return Err("This project is too large to back up in one file.".into());
+  }
+  write_text_atomic(&backup, &text, MAX_BACKUP_BYTES as usize)
+}
+
+fn now_seconds() -> String {
+  std::time::SystemTime::now()
+    .duration_since(std::time::UNIX_EPOCH)
+    .map(|d| d.as_secs().to_string())
+    .unwrap_or_else(|_| "0".to_string())
+}
+
+/// Reads and fully checks a backup file. Returns the project text. Nothing is written.
+fn load_backup(backup_path: &str) -> Result<(String, Vec<(String, Vec<u8>)>), String> {
+  let backup = validate_project_path(backup_path)?;
+  let metadata = fs::metadata(&backup).map_err(|_| "The backup file could not be opened.".to_string())?;
+  if metadata.len() > MAX_BACKUP_BYTES {
+    return Err("This backup file is too large to restore safely.".into());
+  }
+  let text = fs::read_to_string(&backup).map_err(|_| "The backup file could not be read as text.".to_string())?;
+  let value: serde_json::Value = serde_json::from_str(&text).map_err(|_| "This is not a Qissay backup file, so nothing was restored.".to_string())?;
+  if value.get("qissayBackup").and_then(|v| v.as_u64()) != Some(BACKUP_FORMAT) {
+    return Err("This backup was made by a different version of Qissay, so nothing was restored.".into());
+  }
+  let project = value.get("project").filter(|p| p.is_object()).ok_or_else(|| "The backup has no project inside, so nothing was restored.".to_string())?;
+  let project_text = serde_json::to_string(project).map_err(|_| "The project in the backup could not be read.".to_string())?;
+  let mut pictures = Vec::new();
+  for item in value.get("pictures").and_then(|p| p.as_array()).ok_or_else(|| "The backup's pictures list is damaged, so nothing was restored.".to_string())? {
+    let name = item.get("name").and_then(|n| n.as_str()).unwrap_or("");
+    let data = item.get("data").and_then(|d| d.as_str()).unwrap_or("");
+    if !is_safe_asset_name(name) {
+      return Err("A picture in the backup has an unsafe name, so nothing was restored.".into());
+    }
+    let bytes = base64_decode(data).ok_or_else(|| "A picture in the backup is damaged, so nothing was restored.".to_string())?;
+    if bytes.len() as u64 > MAX_IMAGE_BYTES {
+      return Err("A picture in the backup is too large, so nothing was restored.".into());
+    }
+    let kind = image_kind(name).unwrap_or("png");
+    if !matches_image_signature(&bytes, kind) {
+      return Err("A picture in the backup is not a valid picture, so nothing was restored.".into());
+    }
+    pictures.push((name.to_string(), bytes));
+  }
+  Ok((project_text, pictures))
+}
+
+/// Checks a backup and returns its project text. Used before the user picks a new location.
+#[tauri::command]
+fn read_backup_file(backup_path: String) -> Result<String, String> {
+  load_backup(&backup_path).map(|(project_text, _)| project_text)
+}
+
+/// Restores a backup into a NEW project file and its pictures folder. Refuses to overwrite anything.
+#[tauri::command]
+fn restore_backup_to(backup_path: String, project_path: String) -> Result<(), String> {
+  let project = validate_project_path(&project_path)?;
+  if project.exists() {
+    return Err("A file with that name already exists. Choose a new name, so nothing is overwritten.".into());
+  }
+  let dir = assets_dir_for(&project)?;
+  if dir.exists() {
+    return Err("A pictures folder with that name already exists. Choose a new name, so nothing is overwritten.".into());
+  }
+  let (project_text, pictures) = load_backup(&backup_path)?;
+  if !project.parent().map(|p| p.is_dir()).unwrap_or(false) {
+    return Err("The folder for this file no longer exists.".into());
+  }
+  if !pictures.is_empty() {
+    fs::create_dir_all(&dir).map_err(|_| "The pictures folder could not be created.".to_string())?;
+    for (name, bytes) in &pictures {
+      if fs::write(dir.join(name), bytes).is_err() {
+        let _ = fs::remove_dir_all(&dir);
+        return Err("A picture could not be restored, so nothing was restored.".into());
+      }
+    }
+  }
+  if let Err(message) = write_text_atomic(&project, &project_text, MAX_PROJECT_BYTES) {
+    let _ = fs::remove_dir_all(&dir);
+    return Err(message);
+  }
   Ok(())
 }
 
@@ -223,7 +392,7 @@ fn copy_project_assets(from_project: String, to_project: String) -> Result<(), S
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_dialog::init())
-    .invoke_handler(tauri::generate_handler![read_project_file, write_project_file, import_image, read_image, copy_project_assets])
+    .invoke_handler(tauri::generate_handler![read_project_file, write_project_file, import_image, read_image, copy_project_assets, create_backup, read_backup_file, restore_backup_to])
     .run(tauri::generate_context!())
     .expect("error while running the Qissay desktop app");
 }
@@ -288,6 +457,69 @@ mod tests {
     let copy_str = copy_dir.join("new.json").to_str().unwrap().to_string();
     copy_project_assets(project_str.clone(), copy_str.clone()).unwrap();
     assert!(read_image(copy_str, name).is_ok());
+  }
+
+  #[test]
+  fn base64_decode_reverses_encode() {
+    for sample in [&b""[..], &b"a"[..], &b"ab"[..], &b"abc"[..], &b"hello world!"[..]] {
+      assert_eq!(base64_decode(&base64_encode(sample)).unwrap(), sample);
+    }
+    assert!(base64_decode("!!!!").is_none());
+    assert!(base64_decode("abc").is_none());
+  }
+
+  #[test]
+  fn backup_round_trip_restores_project_and_pictures() {
+    let dir = temp_dir("backup");
+    let project = dir.join("book.json");
+    let project_str = project.to_str().unwrap().to_string();
+    let project_json = "{\"schemaVersion\":1,\"title\":\"Book\"}";
+    write_project_file(project_str.clone(), project_json.into()).unwrap();
+    let mut png = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
+    png.extend_from_slice(&[7u8; 40]);
+    let source = dir.join("face.png");
+    fs::write(&source, &png).unwrap();
+    let name = import_image(project_str.clone(), source.to_str().unwrap().into()).unwrap();
+    // A non-picture dropped into the folder must not be backed up.
+    fs::write(dir.join("book.assets").join("junk.png"), b"not a picture").unwrap();
+
+    let backup = dir.join("book-backup.json");
+    let backup_str = backup.to_str().unwrap().to_string();
+    create_backup(project_str.clone(), backup_str.clone(), project_json.into()).unwrap();
+    let text = fs::read_to_string(&backup).unwrap();
+    assert!(text.contains("\"qissayBackup\":1"));
+    assert!(!text.contains("junk.png"));
+
+    let restored_text = read_backup_file(backup_str.clone()).unwrap();
+    assert!(restored_text.contains("\"title\":\"Book\""));
+
+    let restored = dir.join("restored.json");
+    let restored_str = restored.to_str().unwrap().to_string();
+    restore_backup_to(backup_str.clone(), restored_str.clone()).unwrap();
+    assert!(restored.exists());
+    assert!(read_image(restored_str.clone(), name).is_ok());
+    // Restoring never overwrites an existing project.
+    assert!(restore_backup_to(backup_str, restored_str).is_err());
+  }
+
+  #[test]
+  fn restore_refuses_damaged_or_foreign_backups() {
+    let dir = temp_dir("badbackup");
+    let target = dir.join("out.json").to_str().unwrap().to_string();
+    let not_backup = dir.join("plain.json");
+    fs::write(&not_backup, "{\"schemaVersion\":1}").unwrap();
+    assert!(restore_backup_to(not_backup.to_str().unwrap().into(), target.clone()).is_err());
+    let wrong_version = dir.join("v9.json");
+    fs::write(&wrong_version, "{\"qissayBackup\":9,\"project\":{},\"pictures\":[]}").unwrap();
+    assert!(restore_backup_to(wrong_version.to_str().unwrap().into(), target.clone()).is_err());
+    let bad_picture = dir.join("badpic.json");
+    fs::write(&bad_picture, "{\"qissayBackup\":1,\"project\":{},\"pictures\":[{\"name\":\"../x.png\",\"data\":\"AAAA\"}]}").unwrap();
+    assert!(restore_backup_to(bad_picture.to_str().unwrap().into(), target.clone()).is_err());
+    let fake_image = dir.join("fakeimg.json");
+    fs::write(&fake_image, "{\"qissayBackup\":1,\"project\":{},\"pictures\":[{\"name\":\"a.png\",\"data\":\"aGVsbG8=\"}]}").unwrap();
+    assert!(restore_backup_to(fake_image.to_str().unwrap().into(), target.clone()).is_err());
+    assert!(!dir.join("out.json").exists());
+    assert!(!dir.join("out.assets").exists());
   }
 
   #[test]

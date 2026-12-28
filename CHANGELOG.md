@@ -4,6 +4,7 @@ Changes that matter to the owner are recorded here. This project has not made a 
 
 ## Unreleased
 
+- Added **Back up…** and **Restore from backup…** (desktop app). A backup is one file holding the story and all pictures. Restore checks the backup first and always creates a new project, so nothing is overwritten.
 - Added a **Review** tab: a summary of the project, a **Needs attention** list (likely gaps) and a **Worth a look** list (suggestions). Each item has a **Go to** button. The checks never change your story.
 - Review summary now lists the names of saved characters under the Characters count.
 - Characters now work like Places: a list of characters, click one to open its full sheet, and **Add a character** opens a new sheet that is saved only when you press **Save character**.

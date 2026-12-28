@@ -7,7 +7,7 @@ import { History } from "./history";
 import { initialProject } from "./initialProject";
 import { adjacentPanelId, deleteDialogueLine, deletePageFromProject, deletePanelFromPage, duplicatePageInProject, duplicatePanelOnPage, MAX_PAGES, MAX_PANELS_PER_PAGE, movePageInProject, movePanelOnPage, readingOrder } from "./comicOperations";
 import { loadProject, saveProject } from "./storage";
-import { chooseSaveLocation, copyPictures, isDesktopApp, openProjectFile, writeProjectToPath } from "./desktopFiles";
+import { chooseBackupLocation, chooseBackupToRestore, chooseRestoreLocation, chooseSaveLocation, copyPictures, createBackup, isDesktopApp, openProjectFile, restoreBackupTo, writeProjectToPath } from "./desktopFiles";
 import { PanelArt, PictureSlot } from "./PictureSlot";
 import { CharactersPanel, LocationsPanel, StoryPanel } from "./StoryPanels";
 import { ReviewPanel } from "./ReviewPanel";
@@ -118,6 +118,40 @@ function App() {
     } else {
       setNotice(result.message);
     }
+  }
+
+  async function backUpProject() {
+    const projectPath = autosave.targetPath;
+    if (!projectPath) {
+      setNotice("Save the project to a file first, then make a backup.");
+      return;
+    }
+    const flushed = await autosave.flush();
+    if (!flushed.ok) {
+      setNotice(`Could not save the project before backing up. ${flushed.message}`);
+      return;
+    }
+    const backupPath = await chooseBackupLocation(projectRef.current.title);
+    if (!backupPath) return;
+    const result = await createBackup(projectPath, backupPath, projectRef.current);
+    setNotice(result.ok ? `Backup saved to ${fileName(backupPath)}. It holds the story and all pictures.` : result.message);
+  }
+
+  async function restoreFromBackup() {
+    const picked = await chooseBackupToRestore();
+    if (!picked) return;
+    if (!picked.ok) {
+      setNotice(picked.message);
+      return;
+    }
+    const restoredPath = await chooseRestoreLocation(picked.value.project.title);
+    if (!restoredPath) return;
+    const result = await restoreBackupTo(picked.value.path, restoredPath);
+    if (!result.ok) {
+      setNotice(result.message);
+      return;
+    }
+    setNotice(`Restored to ${fileName(restoredPath)}. Use Open file to work on it. Your current project was not changed.`);
   }
 
   async function openFromFile() {
@@ -500,6 +534,8 @@ function App() {
                 {desktop && <button className="quiet-button" type="button" onClick={openFromFile}>Open file</button>}
                 {desktop && <button className="quiet-button" type="button" onClick={() => saveToFile(false)}>Save</button>}
                 {desktop && <button className="quiet-button" type="button" onClick={() => saveToFile(true)}>Save as…</button>}
+                {desktop && <button className="quiet-button" type="button" onClick={backUpProject}>Back up…</button>}
+                {desktop && <button className="quiet-button" type="button" onClick={restoreFromBackup}>Restore from backup…</button>}
                 <button className="quiet-button" type="button" onClick={() => setPreviewOpen(true)}>▷ <span>Preview</span></button>
                 <button className="primary-button" type="button" onClick={addPage}>＋ <span>New page</span></button>
               </div>

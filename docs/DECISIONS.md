@@ -206,3 +206,11 @@ See the PROJECT_LOG entry for the reasons. Revisit when the codebase reaches rou
 - Why: the owner is not technical and needs to see gaps without the app making changes on their behalf. Keeping warnings separate from suggestions avoids alarm over normal draft work.
 - Trade-offs: a speaker name is matched to Characters ignoring case and extra spaces; other spellings are only suggested. No automatic fixes.
 - Tests: 8 unit tests in `src/review.test.mjs`; browser check of counts and "Go to" (PANEL 04 reached).
+
+## ADR-0022 — Single-file backup and safe restore
+
+- Status: decided by the assistant under the standing decision rule (ADR-0010); plain-language note to the owner.
+- Decision: **Back up…** writes one `.json` file containing the whole project plus every valid picture from `<name>.assets/` (pictures are stored inside the backup as text). The backup has a version marker (`qissayBackup: 1`). **Restore from backup…** reads the backup, checks everything first (version, project shape, each picture's safe name and file signature), and only then writes a **new** project file and pictures folder. It never overwrites an existing project or pictures folder, and removes any partly written folder if something fails. The current project is not changed.
+- Why: a single file is easy to copy to a USB drive or cloud folder the owner already uses, and the user keeps control of it (no Qissay service). Checking before writing protects against a damaged or foreign file wiping work.
+- Trade-offs: backups are larger than the project file because pictures are included (limit 512 MB). Older backups are not versioned beyond the marker; a future format change needs a new version number.
+- Tests: 3 Rust tests (base64 round trip, backup round trip with pictures, refusal of damaged, foreign and unsafe backups); owner walkthrough pending.

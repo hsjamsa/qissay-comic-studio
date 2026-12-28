@@ -40,6 +40,10 @@ The **Places** tab holds locations: a name, a picture, what it looks like, its m
 
 The **Story** tab has a list of **Story notes** and a list of **Story outline** beats. Click one to open its details. Use **Add beat** to create a beat, give it a title and say what happens, and use the **▲ Up** / **▼ Down** buttons beside each beat in the list to reorder them. The numbers update straight away. In the Pages tab, select a panel and choose its beat in **Story beat** in the panel details.
 
+## Backup and restore
+
+Use **Back up…** to make one file with your story and all its pictures. Keep it somewhere safe, such as a USB drive. Use **Restore from backup…** to create a new project from that file. Restoring never replaces your current project or any existing file; choose a new name when asked.
+
 ## Review
 
 The **Review** tab (the ✓ button in the left bar) counts what is in your story and points out gaps. **Needs attention** lists likely problems, such as a beat with no scene or speech with no speaker. **Worth a look** lists suggestions, such as a scene with no description or a speaker who is not in Characters yet. Press **Go to** beside an item to open the place where it can be fixed. Review never changes your story; you decide what to do.

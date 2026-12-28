@@ -102,6 +102,14 @@ Owner walkthrough, not yet done: add/duplicate/delete a panel and page; rename a
 
 1. Click Review (✓ in the left bar); the summary numbers match your story. 2. Add a beat with no scene: it appears under Needs attention. Press Go to; it opens the Story tab. 3. Add speech with a speaker name not in Characters: it appears under Worth a look. Press Go to; it opens that panel. 4. Fix the gaps; the lists get shorter. 5. Check that the story text is unchanged after reviewing.
 
+## Backup and restore (owner walkthrough, pending)
+
+1. Save a project with at least one picture (Save, then add a picture).
+2. Click **Back up…**, choose a name. Expect a "Backup saved" message.
+3. Click **Restore from backup…**, pick that backup, and give a new name. Expect "Restored to …".
+4. Click **Open file** and open the restored file. Confirm the title, story and pictures are there.
+5. Repeat step 3 and choose the same name as an existing file. Expect a refusal and no overwrite.
+
 ## Urdu support (owner walkthrough, pending)
 
 1. Open Qissay. In the project title, type `میری کہانی`. Expected: Urdu appears right-aligned, correctly joined, in the Nastaliq style.

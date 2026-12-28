@@ -88,6 +88,64 @@ export async function copyPictures(fromProject: string, toProject: string): Prom
   }
 }
 
+/** Asks where to save a backup. Returns the chosen path, or null if cancelled. */
+export async function chooseBackupLocation(suggestedName: string): Promise<string | null> {
+  const path = await save({
+    defaultPath: `${safeFileName(suggestedName)} backup.json`,
+    filters: [{ name: "Qissay backup", extensions: ["json"] }],
+  });
+  return path ?? null;
+}
+
+/** Makes one backup file with the project and all its pictures. The project file is not changed. */
+export async function createBackup(projectPath: string, backupPath: string, project: ComicProject): Promise<FileResult<string>> {
+  try {
+    await invoke("create_backup", { projectPath, backupPath, contents: JSON.stringify(project, null, 2) });
+    return { ok: true, value: backupPath };
+  } catch (error) {
+    return { ok: false, message: messageFrom(error) };
+  }
+}
+
+/** Lets the user pick a backup and checks it. Returns the project inside, or null if cancelled. Nothing is written. */
+export async function chooseBackupToRestore(): Promise<FileResult<{ path: string; project: ComicProject }> | null> {
+  const picked = await open({
+    multiple: false,
+    directory: false,
+    filters: [{ name: "Qissay backup", extensions: ["json"] }],
+  });
+  if (!picked || typeof picked !== "string") return null;
+  try {
+    const raw = await invoke<string>("read_backup_file", { backupPath: picked });
+    const project = parseProject(raw);
+    if (!project) {
+      return { ok: false, message: "That backup does not contain a valid project, so nothing was restored." };
+    }
+    return { ok: true, value: { path: picked, project } };
+  } catch (error) {
+    return { ok: false, message: messageFrom(error) };
+  }
+}
+
+/** Restores a checked backup into a new project file chosen by the user. Never overwrites. */
+export async function restoreBackupTo(backupPath: string, projectPath: string): Promise<FileResult<string>> {
+  try {
+    await invoke("restore_backup_to", { backupPath, projectPath });
+    return { ok: true, value: projectPath };
+  } catch (error) {
+    return { ok: false, message: messageFrom(error) };
+  }
+}
+
+/** Asks where to restore to. Returns the chosen path, or null if cancelled. */
+export async function chooseRestoreLocation(suggestedName: string): Promise<string | null> {
+  const path = await save({
+    defaultPath: `${safeFileName(suggestedName)} restored.json`,
+    filters: [{ name: "Qissay project", extensions: ["json"] }],
+  });
+  return path ?? null;
+}
+
 function safeFileName(title: string): string {
   const cleaned = title.replace(/[\/:*?"<>|\u0000-\u001f]/g, "").trim().slice(0, 80);
   return cleaned || "Untitled comic";
