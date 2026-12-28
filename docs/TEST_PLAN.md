@@ -88,7 +88,7 @@ Owner walkthrough, not yet done: add/duplicate/delete a panel and page; rename a
 
 ## Pictures and character sheets (owner walkthrough, pending)
 
-1. Save the project to a file (Save). 2. Characters tab: Add character, then Add picture; the portrait appears. 3. Fill in role, look and voice; close and reopen the app; they are still there. 4. Pages tab: select a panel, Add picture under Scene picture; the picture shows on the storyboard panel. 5. Save as… to a new name: the pictures still show in the new copy. 6. Try a file that is not a picture (e.g. a .txt renamed .png): it should be refused with a message.
+1. Save the project to a file (Save). 2. Characters tab: the list shows; press Add a character, fill in the full sheet, press Save character; the name appears in the list. Click it, then Add picture; the portrait appears. 3. Fill in role, look and voice; close and reopen the app; they are still there. 4. Pages tab: select a panel, Add picture under Scene picture; the picture shows on the storyboard panel. 5. Save as… to a new name: the pictures still show in the new copy. 6. Try a file that is not a picture (e.g. a .txt renamed .png): it should be refused with a message.
 
 ## Story outline (owner walkthrough, pending)
 

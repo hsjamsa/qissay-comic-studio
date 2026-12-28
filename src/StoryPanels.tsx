@@ -246,49 +246,116 @@ type CharacterProps = {
 };
 
 /** Character sheet: picture plus the look, role, voice and notes a writer and artist need. */
+type CharacterFormProps = {
+  character: Character;
+  projectPath: string | null;
+  onPatch: (patch: Partial<Character>) => void;
+  isNew: boolean;
+};
+
+function CharacterForm({ character, projectPath, onPatch, isNew }: CharacterFormProps) {
+  return (
+    <div className="character-sheet-top place-detail-body">
+      <PictureSlot
+        projectPath={projectPath}
+        imageFile={character.imageFile}
+        label={`Character picture for ${character.name || "this character"}`}
+        variant="portrait"
+        onChange={(imageFile) => onPatch({ imageFile })}
+      />
+      <div className="character-sheet-fields">
+        <label className="field-title" htmlFor="char-name">Name</label>
+        <input dir="auto" id="char-name" className="text-field" value={character.name} autoFocus={isNew} onChange={(event) => onPatch({ name: event.target.value })} />
+        <label className="field-title" htmlFor="char-role">Role in the story</label>
+        <input dir="auto" id="char-role" className="text-field" value={character.role ?? ""} placeholder="e.g. hero, rival, mentor" onChange={(event) => onPatch({ role: event.target.value })} />
+        <label className="field-title" htmlFor="char-look">Look (height, hair, clothes, distinct marks)</label>
+        <textarea dir="auto" id="char-look" className="text-field" rows={3} value={character.look ?? ""} onChange={(event) => onPatch({ look: event.target.value })} />
+        <label className="field-title" htmlFor="char-voice">Voice and way of speaking</label>
+        <textarea dir="auto" id="char-voice" className="text-field" rows={2} value={character.voice ?? ""} onChange={(event) => onPatch({ voice: event.target.value })} />
+        <label className="field-title" htmlFor="char-desc">Notes on personality and backstory</label>
+        <textarea dir="auto" id="char-desc" className="text-field" rows={3} value={character.description} onChange={(event) => onPatch({ description: event.target.value })} />
+      </div>
+    </div>
+  );
+}
+
+/** Characters: a list of saved characters. "Add a character" opens the full sheet; it is saved only when you press Save character. */
 export function CharactersPanel({ characters, projectPath, onChange }: CharacterProps) {
+  const [view, setView] = useState<{ kind: "list" } | { kind: "detail"; id: string } | { kind: "new"; draft: Character }>({ kind: "list" });
+  const selectedId = view.kind === "detail" ? view.id : null;
+  const selected = characters.find((character) => character.id === selectedId);
+
+  useEffect(() => {
+    if (selectedId && !characters.some((character) => character.id === selectedId)) setView({ kind: "list" });
+  }, [selectedId, characters]);
+
   function update(id: string, patch: Partial<Character>) {
     const field = Object.keys(patch).join(",");
     onChange(characters.map((character) => (character.id === id ? { ...character, ...patch } : character)), `character:${id}:${field}`);
   }
-  function remove(id: string) {
-    onChange(characters.filter((character) => character.id !== id));
+
+  function saveNewCharacter(draft: Character) {
+    if (!draft.name.trim()) return;
+    onChange([...characters, { ...draft, name: draft.name.trim() }]);
+    setView({ kind: "list" });
   }
 
-  return (
-    <section className="record-section" aria-labelledby="characters-heading">
-      <div className="record-heading">
-        <h2 id="characters-heading">Characters</h2>
-        <button className="primary-button" type="button" onClick={() => onChange([...characters, { id: makeRecordId("character"), name: "New character", description: "" }])}>＋ Add character</button>
+  function deleteSelected(id: string) {
+    onChange(characters.filter((character) => character.id !== id));
+    setView({ kind: "list" });
+  }
+
+  if (view.kind === "new") {
+    const draft = view.draft;
+    return (
+      <section className="record-section place-detail" aria-labelledby="character-heading">
+        <div className="record-heading place-detail-heading">
+          <button className="quiet-button" type="button" onClick={() => setView({ kind: "list" })}>‹ All characters</button>
+          <span className="field-help">New character</span>
+        </div>
+        <h2 id="character-heading" className="place-detail-title">Add a character</h2>
+        <CharacterForm character={draft} projectPath={projectPath} isNew onPatch={(patch) => setView({ kind: "new", draft: { ...draft, ...patch } })} />
+        <div className="record-actions">
+          <button className="quiet-button" type="button" onClick={() => setView({ kind: "list" })}>Cancel</button>
+          <button className="primary-button" type="button" disabled={!draft.name.trim()} onClick={() => saveNewCharacter(draft)}>Save character</button>
+        </div>
+      </section>
+    );
+  }
+
+  if (view.kind === "detail" && selected) return (
+    <section className="record-section place-detail" aria-labelledby="character-heading">
+      <div className="record-heading place-detail-heading">
+        <button className="quiet-button" type="button" onClick={() => setView({ kind: "list" })}>‹ All characters</button>
+        <button className="quiet-button" type="button" onClick={() => deleteSelected(selected.id)}>Delete character</button>
       </div>
-      <p className="field-help">A character sheet: add a picture so the artist and you keep the look consistent, then describe the role, look and voice.</p>
-      {characters.length === 0 && <p className="empty-dialogue">No characters yet. Add a character to start a character sheet.</p>}
-      {characters.map((character) => (
-        <article className="record-card character-sheet" key={character.id} aria-label={character.name || "Unnamed character"}>
-          <div className="character-sheet-top">
-            <PictureSlot
-              projectPath={projectPath}
-              imageFile={character.imageFile}
-              label={`Character picture for ${character.name || "this character"}`}
-              variant="portrait"
-              onChange={(imageFile) => update(character.id, { imageFile })}
-            />
-            <div className="character-sheet-fields">
-              <label className="field-title" htmlFor={`char-name-${character.id}`}>Name</label>
-              <input dir="auto" id={`char-name-${character.id}`} className="text-field" value={character.name} onChange={(event) => update(character.id, { name: event.target.value })} />
-              <label className="field-title" htmlFor={`char-role-${character.id}`}>Role in the story</label>
-              <input dir="auto" id={`char-role-${character.id}`} className="text-field" value={character.role ?? ""} placeholder="e.g. hero, rival, mentor" onChange={(event) => update(character.id, { role: event.target.value })} />
-              <label className="field-title" htmlFor={`char-look-${character.id}`}>Look (height, hair, clothes, distinct marks)</label>
-              <textarea dir="auto" id={`char-look-${character.id}`} className="text-field" rows={3} value={character.look ?? ""} onChange={(event) => update(character.id, { look: event.target.value })} />
-              <label className="field-title" htmlFor={`char-voice-${character.id}`}>Voice and way of speaking</label>
-              <textarea dir="auto" id={`char-voice-${character.id}`} className="text-field" rows={2} value={character.voice ?? ""} onChange={(event) => update(character.id, { voice: event.target.value })} />
-              <label className="field-title" htmlFor={`char-desc-${character.id}`}>Notes on personality and backstory</label>
-              <textarea dir="auto" id={`char-desc-${character.id}`} className="text-field" rows={3} value={character.description} onChange={(event) => update(character.id, { description: event.target.value })} />
-            </div>
-          </div>
-          <div className="record-actions"><button className="quiet-button" type="button" onClick={() => remove(character.id)}>Delete character</button></div>
-        </article>
-      ))}
+      <h2 id="character-heading" className="place-detail-title">{selected.name || "Unnamed character"}</h2>
+      <CharacterForm character={selected} projectPath={projectPath} isNew={false} onPatch={(patch) => update(selected.id, patch)} />
+    </section>
+  );
+
+  return (
+    <section className="record-section place-list" aria-labelledby="characters-heading">
+      <div className="record-heading">
+        <h2 id="characters-heading">Your characters</h2>
+        <button className="primary-button" type="button" onClick={() => setView({ kind: "new", draft: { id: makeRecordId("character"), name: "", description: "" } })}>＋ Add a character</button>
+      </div>
+      <p className="field-help">Characters in the story. Add a character, then click it to edit its picture, look, voice and notes.</p>
+      {characters.length === 0 && <p className="empty-dialogue">No characters yet. Add the first one above.</p>}
+      {characters.length > 0 && <ul className="place-row-list" aria-label="Saved characters">
+        {characters.map((character) => (
+          <li key={character.id}>
+            <button className="place-row" type="button" onClick={() => setView({ kind: "detail", id: character.id })}>
+              <span className="place-row-mark" aria-hidden="true">◉</span>
+              <span className="place-row-text">
+                <span className="place-row-name">{character.name || "Unnamed character"}</span>
+                {character.role && <span className="place-row-mood">{character.role}</span>}
+              </span>
+              <span className="place-row-chevron" aria-hidden="true">›</span>
+            </button>
+          </li>
+        ))}
+      </ul>}
     </section>
   );
 }

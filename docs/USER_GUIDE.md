@@ -28,7 +28,7 @@ Use the **Undo** and **Redo** buttons in the top bar, or press Ctrl+Z and Ctrl+Y
 
 ## Pictures and character sheets
 
-- **Characters:** open the Characters tab, press **Add character**, then fill in the sheet. Use **Add picture** on the sheet to add a portrait. Save the project file first (pictures are stored beside it).
+- **Characters:** open the Characters tab. It shows your list of characters. Press **＋ Add a character** to open a full sheet, fill it in, then press **Save character** (it is added only when you save). Click a name in the list to edit it; **Delete character** is at the bottom of its page. Use **Add picture** on the sheet to add a portrait. Save the project file first (pictures are stored beside it).
 - **Scenes:** select a panel on the storyboard; the inspector has a **Scene picture** box. The picture also appears on that panel in the storyboard.
 - Pictures are copied into a folder named after your project file (for example `My comic.assets`). Keep that folder next to the project file.
 
