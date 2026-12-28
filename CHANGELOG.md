@@ -5,6 +5,7 @@ Changes that matter to the owner are recorded here. This project has not made a 
 ## Unreleased
 
 - Added a **Review** tab: a summary of the project, a **Needs attention** list (likely gaps) and a **Worth a look** list (suggestions). Each item has a **Go to** button. The checks never change your story.
+- Review summary now lists the names of saved characters under the Characters count.
 - Characters now work like Places: a list of characters, click one to open its full sheet, and **Add a character** opens a new sheet that is saved only when you press **Save character**.
 - Story tab now lists story notes and outline beats; click one to open its details (same pattern as Places).
 - Added a **Story outline** on the Story tab: numbered beats (title and what happens) that you can reorder. Each scene's panel details has a **Story beat** dropdown to link it to a beat.

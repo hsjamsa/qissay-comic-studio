@@ -25,6 +25,7 @@ export interface ReviewSummary {
   dialogueLines: number;
   words: number;
   characters: number;
+  characterNames: string[];
   places: number;
   beats: number;
   beatsCovered: number;
@@ -118,6 +119,7 @@ export function reviewProject(project: ComicProject): ReviewResult {
       dialogueLines: dialogue.filter((line) => line.text.trim()).length,
       words: storyWords,
       characters: characters.length,
+      characterNames: characters.map((character) => character.name.trim()).filter(Boolean),
       places: locations.length,
       beats: beats.length,
       beatsCovered: linkedBeatIds.size,

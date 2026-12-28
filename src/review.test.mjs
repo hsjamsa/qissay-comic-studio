@@ -64,6 +64,12 @@ test("speech without a speaker is a warning; unknown speakers are info", () => {
   assert.ok(!ids(result).includes("line-no-speaker-d4"), "captions do not need a speaker");
 });
 
+test("summary lists the names of saved characters", () => {
+  const result = reviewProject(baseProject({ characters: [{ id: "c1", name: " Maya ", description: "" }, { id: "c2", name: "Ren", description: "" }] }));
+  assert.equal(result.summary.characters, 2);
+  assert.deepEqual(result.summary.characterNames, ["Maya", "Ren"]);
+});
+
 test("characters and places without names are flagged", () => {
   const result = reviewProject(baseProject({
     characters: [{ id: "c1", name: "  ", description: "" }],

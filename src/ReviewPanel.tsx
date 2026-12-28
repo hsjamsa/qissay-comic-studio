@@ -30,6 +30,7 @@ export function ReviewPanel({ result, onGoTo }: ReviewPanelProps) {
             <div key={key} className="review-stat"><dt>{label}</dt><dd>{result.summary[key]}</dd></div>
           ))}
         </dl>
+        <p className="field-help">Characters: {result.summary.characterNames.length ? result.summary.characterNames.join(", ") : "none yet"}</p>
       </section>
 
       <section className="record-section" aria-labelledby="review-warnings-heading">
