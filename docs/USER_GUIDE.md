@@ -38,7 +38,7 @@ The **Places** tab holds locations: a name, a picture, what it looks like, its m
 
 ## Story outline
 
-The **Story** tab has a list of **Story notes** and a list of **Story outline** beats. Click one to open its details. Use **Add beat** to create a beat, give it a title and say what happens, and use Move up / Move down on its page to reorder. In the Pages tab, select a panel and choose its beat in **Story beat** in the panel details.
+The **Story** tab has a list of **Story notes** and a list of **Story outline** beats. Click one to open its details. Use **Add beat** to create a beat, give it a title and say what happens, and use the **▲ Up** / **▼ Down** buttons beside each beat in the list to reorder them. The numbers update straight away. In the Pages tab, select a panel and choose its beat in **Story beat** in the panel details.
 
 ## Where work is kept
 

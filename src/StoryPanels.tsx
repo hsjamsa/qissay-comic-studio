@@ -60,8 +60,6 @@ export function StoryPanel({ notes, onChangeNotes, beats, onChangeBeats }: Story
         <div className="record-heading place-detail-heading">
           <button className="quiet-button" type="button" onClick={() => setView({ kind: "list" })}>‹ Story</button>
           <div className="record-actions">
-            <button className="quiet-button" type="button" disabled={index === 0} onClick={() => moveBeat(index, -1)}>Move up</button>
-            <button className="quiet-button" type="button" disabled={index === beats.length - 1} onClick={() => moveBeat(index, 1)}>Move down</button>
             <button className="quiet-button" type="button" onClick={() => { onChangeBeats(beats.filter((item) => item.id !== beat.id)); setView({ kind: "list" }); }}>Delete beat</button>
           </div>
         </div>
@@ -104,12 +102,16 @@ export function StoryPanel({ notes, onChangeNotes, beats, onChangeBeats }: Story
         {beats.length === 0 && <p className="empty-dialogue">No outline yet. Add the first beat, such as "Mara finds the signal".</p>}
         {beats.length > 0 && <ul className="place-row-list" aria-label="Story beats">
           {beats.map((item, index) => (
-            <li key={item.id}>
+            <li key={item.id} className="beat-list-item">
               <button className="place-row" type="button" onClick={() => setView({ kind: "beat", id: item.id })}>
                 <span className="place-row-mark" aria-hidden="true">{index + 1}</span>
                 <span className="place-row-text"><span className="place-row-name">{item.title || "Untitled beat"}</span>{item.summary && <span className="place-row-mood">{item.summary.slice(0, 80)}</span>}</span>
                 <span className="place-row-chevron" aria-hidden="true">›</span>
               </button>
+              <div className="beat-move-buttons">
+                <button className="quiet-button" type="button" aria-label={`Move beat ${index + 1} up`} disabled={index === 0} onClick={() => moveBeat(index, -1)}>▲ Up</button>
+                <button className="quiet-button" type="button" aria-label={`Move beat ${index + 1} down`} disabled={index === beats.length - 1} onClick={() => moveBeat(index, 1)}>▼ Down</button>
+              </div>
             </li>
           ))}
         </ul>}

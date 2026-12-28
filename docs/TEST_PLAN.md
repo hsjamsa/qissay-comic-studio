@@ -92,7 +92,7 @@ Owner walkthrough, not yet done: add/duplicate/delete a panel and page; rename a
 
 ## Story outline (owner walkthrough, pending)
 
-1. Story tab: notes and beats both show as lists; click Add beat, it opens its own page; give it a title and summary, go back to the list; add a second beat and use Move up on its page; the order changes. 2. Pages tab: select a panel; in Story beat pick the beat; it shows in the dropdown. 3. Save, close and reopen; beats and the link are still there. 4. Delete a beat, then Undo; it comes back.
+1. Story tab: notes and beats both show as lists; click Add beat, it opens its own page; give it a title and summary, go back to the list; add a second beat; on the list, press ▲ Up beside the second beat; it moves to first and the numbers update. 2. Pages tab: select a panel; in Story beat pick the beat; it shows in the dropdown. 3. Save, close and reopen; beats and the link are still there. 4. Delete a beat, then Undo; it comes back.
 
 ## Places (owner walkthrough, pending)
 
